@@ -2,16 +2,17 @@
 
 > **Chủ sở hữu:** Raymond — Người đam mê lập trình  
 > **Định hướng:** Linh hoạt đa mảng (`.NET`, `Fullstack`, `AI Engineer` và các công nghệ khác tùy dự án)  
-> **Nguyên tắc đọc (Tiết kiệm Token):** L0 (`INDEX.md`) -> L1 (`01-Projects/<TenDuAn>/STATE.md`) -> chỉ đọc L2 (`WorkLog/`, `Brainstorm/`, `Infrastructure/`, `Report/`, `02-Knowledge/`) khi cần chi tiết.
+> **Giao thức chuẩn (Đa OS / Tiết kiệm Token):** `~/.agents/skills/raymond-brain/SKILL.md`  
+> **Nguyên tắc đọc 4 tầng (Shift Handoff):** `L0` (`INDEX.md`) → `L1` (`01-Projects/<TenDuAn>/STATE.md`, đọc `Biên bản Bàn giao Ca` trước) → `Shift Check` (`git status -s; git log -n 5 --oneline`) → `L1.5` (đúng mục/hàm chỉ định, `<= 150 dòng/tệp`) → chỉ mở `L2` (`WorkLog/`, `Brainstorm/`, `Infrastructure/`, `Report/`, `02-Knowledge/`) khi người dùng yêu cầu.
 
 ## Dự án đang hoạt động (`01-Projects/`)
 
 | Dự án | Workspace cục bộ | Trạng thái | Tệp trạng thái (L1) |
 | :--- | :--- | :--- | :--- |
-| **Bookstore** (Hệ thống bán sách trực tuyến) | Chưa tách repo (tạm trong `~/Desktop/DuAnXepLich`) | Xong Pha 0–2, chuẩn bị Pha 3 (`erd-sequence-ui`) | [Bookstore STATE](01-Projects/Bookstore/STATE.md) |
+| **xeplichhocphan** (Công cụ Xếp TKB SGU) | `~/Desktop/DuAnXepLich` | Đã push v2 lên `main` (`bf47d85`, pass 18/18 test — chờ test live API SGU) | [xeplichhocphan STATE](01-Projects/xeplichhocphan/STATE.md) |
 
 ## Kho Tri thức Dùng chung (`02-Knowledge/`)
-- Lưu kiến thức tái sử dụng theo chủ đề hoặc tech stack (ví dụ `Backend/`, `Frontend/`, `AI/`, `DevOps/`, `System-Design/`...). Tự tạo thư mục con khi phát sinh ghi chú mới.
+- Lưu kiến thức tái sử dụng theo chủ đề/stack (`Backend/`, `Frontend/`, `AI/`, `DevOps/`, `Database/`, `System-Design/`...). Tự tạo thư mục con khi lưu ghi chú mới qua `save note`.
 
 ## Dự án đã hoàn thành & Lưu trữ (`03-Archive/`)
 
@@ -20,10 +21,10 @@
 | *(Trống)* | — | — | — |
 
 ## Mẫu tài liệu (`_Templates/`)
-- `_Templates/` — Mẫu chuẩn cho `STATE`, `WorkLog`, `Brainstorm`, `Infrastructure`.
+- `_Templates/` — Mẫu chuẩn cho `Project-STATE`, `WorkLog-Daily`, `Brainstorm`, `Infrastructure`.
 
-## Quy ước lệnh nhanh với AI
-- **`load [<TenDuAn>]`** (hoặc `load brain`): Đọc `01-Projects/<TenDuAn>/STATE.md` (hỏi xác nhận nếu workspace đang mở khác tên dự án).
-- **`end [<TenDuAn>]`** (hoặc `end the session`): Chốt tiến độ dự án vào `STATE.md` (<= 40 dòng) + `WorkLog/YYYY-MM-DD.md` + `[[wikilink]]`. Không dùng cho chat hỏi lặt vặt.
-- **`save note`** (hoặc `end note`): Lưu kiến thức dùng chung từ chat lặt vặt vào `02-Knowledge/<ChuDe>/`, không chạm `01-Projects/`.
-- **`archive <TenDuAn>`**: Khi hoàn thành/bảo vệ xong đồ án — chốt `status: archived`, chuyển thư mục sang `03-Archive/<TenDuAn>/` và chuyển dòng sang bảng Lưu trữ bên trên.
+## Quy ước 4 lệnh lõi với AI
+- **`load [<TenDuAn>]`** (`load brain`): Đọc `L0 → L1` + `Shift Check` 1 lệnh (`git -C <workspace>`) → trả `Shift Brief` 6–8 dòng (hiển thị sẵn danh sách `L1.5`, không tự đọc `WorkLog/`).
+- **`end [<TenDuAn>]`** (`end the session`): Đối chiếu Git thật → cập nhật `Biên bản Bàn giao Ca` (`HEAD`, `Verified`, `Ngõ cụt`, `1 việc + DoD`, `L1.5`) + `STATE.md` (`80–150 dòng`, trần `<= 200`, `Auto-Dream` xóa mâu thuẫn) + `WorkLog/YYYY-MM-DD.md` (`<= 20 dòng/phiên`). Dùng cả trước `/clear` hoặc `/compact`.
+- **`save note`** (`end note`): Lưu tri thức dùng chung vào `02-Knowledge/<ChuDe>/`, không chạm `01-Projects/`.
+- **`archive <TenDuAn>`**: Chốt `status: archived`, chuyển sang `03-Archive/<TenDuAn>/` và cập nhật bảng Lưu trữ ở trên.

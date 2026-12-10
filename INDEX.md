@@ -9,7 +9,7 @@
 
 | Dự án | Workspace cục bộ | Trạng thái | Tệp trạng thái (L1) |
 | :--- | :--- | :--- | :--- |
-| **xeplichhocphan** (Công cụ Xếp TKB SGU) | `~/Desktop/DuAnXepLich` | Đã push v2 lên `main` (`bf47d85`, pass 18/18 test — chờ test live API SGU) | [xeplichhocphan STATE](01-Projects/xeplichhocphan/STATE.md) |
+| **xeplichhocphan** (Công cụ Xếp TKB SGU) | `~/Desktop/DuAnXepLich` | Hoàn tất refactor OOAD + Smart Accent tiếng Việt (`f793707`, PASS 100% & đã push) | [xeplichhocphan STATE](01-Projects/xeplichhocphan/STATE.md) |
 
 ## Kho Tri thức Dùng chung (`02-Knowledge/`)
 - Lưu kiến thức tái sử dụng theo chủ đề/stack (`Backend/`, `Frontend/`, `AI/`, `DevOps/`, `Database/`, `System-Design/`...). Tự tạo thư mục con khi lưu ghi chú mới qua `save note`.

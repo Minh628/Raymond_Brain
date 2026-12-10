@@ -4,7 +4,7 @@ project: "xeplichhocphan"
 track: "quick-ship"
 workspace: "~/Desktop/DuAnXepLich"
 status: active
-phase: "Đã push v2 lên main (bf47d85 — sẵn sàng test live API SGU)"
+phase: "Hoàn tất refactor OOAD (Web JS/CSS + PS Bridge) + Smart Accent tiếng Việt có dấu (đã push f793707, PASS 100%)"
 updated: 2026-12-10
 index: "[[INDEX]]"
 ---
@@ -14,42 +14,52 @@ index: "[[INDEX]]"
 <!-- L1 Memory (Mục tiêu 80–150 dòng, trần cứng <= 200 dòng). Bản đồ Nguồn chân lý CHỈ CỘNG DỒN, CẤM XÓA. -->
 
 ## 0. Biên bản Bàn giao Ca (Shift Handoff — Đọc đầu tiên)
-- **Đang ở:** Nhánh `main` sạch (`HEAD: bf47d85`, đã push lên `origin/main`).
-- **Ca trước đã làm & Kiểm chứng:** Commit & push trọn bộ nâng cấp v2 (`bf47d85`, 17 tệp: Menu hợp nhất, Smart Course Picker, Bộ lọc & chẩn đoán, Slot Watcher Read-Only `>= 15s`, `xem_tkb.html` Copy & TC) và kiểm thử lạnh giao thức `Raymond_Brain` | **Verified:** `PASS` (0 secret leak, `git status` sạch, v2 18/18 test + build 0 warning, Cold-Start Shift test 6/6 PASS).
-- **Ngõ cụt đã thử (Cấm lặp lại):** Không trộn `cin >>` với `getline` trong `main/main.cpp` (gây nuốt `\n` khi quay vòng menu); không ghi file PowerShell kèm UTF-8 BOM (làm C++ đọc lệch ký tự đầu dòng — luôn dùng `Write-Utf8LinesNoBom`).
-- **Việc đầu tiên ca sau làm + DoD:** Chạy thử `xep_lich.exe` trực tiếp với tài khoản SGU thật (chọn môn thông minh & canh slot) → **Xong khi:** xác nhận chạy thật mượt không lỗi parse/API SGU (hoặc khoanh vùng được bug live để vá).
-- **Ca sau PHẢI đọc trước (L1.5):** `docs/MINI_SPEC.md` [toàn file, `<= 50 dòng`] — khóa phạm vi & Non-Goals; nếu phát sinh lỗi khi test thật mới mở lát cắt `<= 150 dòng` bằng `rg`: `main/main.cpp` [`rg: smartCoursePicker|runMainMenu`], `main/solver/ScheduleSolver.cpp` [`rg: Filter|diagnose`], hoặc `scripts/watch_slot.ps1` [`rg: Resolve-SafeInterval|MinIntervalSec`].
-- **Đang chờ / Blocker:** Không có (chưa đối chiếu live API SGU trên tài khoản thật).
+- **Đang ở:** Nhánh `main` (`HEAD: f793707`, đã `git push origin main`, working tree clean).
+- **Ca trước đã làm & Kiểm chứng:** Refactor toàn bộ dự án sang kiến trúc OOAD chuẩn (`web/js/{utils,models,solver,api,ui,main}`, tách `web/css/` thành 5 file, tách `scripts/web_bridge.ps1` sang `scripts/bridge/{HttpHelpers,LocalStore,ApiRouter}.ps1` + fix UTF-8 BOM), nâng cấp lọc giảng viên & tìm môn hỗ trợ tiếng Việt có dấu (Smart Accent Matching), viết chi tiết `README.md` và push `f793707` | **Verified:** `PASS` (`node --check` 18/18 JS, `node --test tests/characterization_solver.test.js` 6/6, `tests/bridge_http.test.ps1` 22/22 gồm 9/9 PS1 AST + UTF-8 + CSRF/Traversal/Rate-limit, Playwright E2E 12/12 + video `tests/evidence/videos/refactor/20261210_refactor_ooad_studio.webm` gồm Desktop/F5/Ghost/Popover/4 Tab/Dark/Mobile/Offline `file://`).
+- **Ngõ cụt đã thử (Cấm lặp lại):** Không dùng `<script type="module">` (vướng CORS khi mở `file://`); không truyền `Get-Content` vào `ConvertTo-Json -Depth 10` trong PS 5.1; không lưu `.ps1` có chuỗi tiếng Việt thiếu UTF-8 BOM (PS 5.1 sẽ làm vỡ dấu JSON trả về).
+- **Việc đầu tiên ca sau làm + DoD:** Dùng thực tế qua `mo_web.bat` với tài khoản SGU thật (chọn môn, lọc giảng viên tiếng Việt có dấu, canh slot) hoặc triển khai tính năng mở rộng nếu người dùng yêu cầu → **Xong khi:** người dùng xác nhận luồng thực tế trơn tru hoặc chốt yêu cầu mới.
+- **Ca sau PHẢI đọc trước (L1.5):**
+  - `docs/MINI_SPEC.md` [toàn file, `<= 25 dòng`] — phạm vi Web tĩnh + Bridge & Non-Goals.
+  - `web/js/solver/ScheduleSolver.js` & `web/js/utils/StringUtils.js` [rg: `solve|smartIncludes`] — nếu chỉnh thuật toán xếp lịch hoặc Smart Accent Matching.
+  - `scripts/bridge/ApiRouter.ps1` [rg: `Handle-ApiRequest|Handle-SguProxyRoute`] — nếu thêm/sửa endpoint Bridge.
+  - `web/js/main.js` [rg: `runSolver|renderActiveSolution`] — nếu chỉnh luồng điều phối UI.
+- **Đang chờ / Blocker:** Không có blocker; sản phẩm đã sẵn sàng sử dụng & đã push GitHub.
 
 ## 1. Mục tiêu, Tech Stack & Lệnh Chạy Nhanh
-- **Mục tiêu:** Công cụ CLI cục bộ Windows (100% Read-Only) xếp thời khóa biểu & canh slot trống học phần SGU cho cá nhân và nhóm bạn thân.
-- **Stack:** `C++17` (`g++` MSYS2 UCRT64 → `xep_lich.exe`) + `Windows PowerShell 5.1` (`scripts/*.ps1`) + HTML tĩnh (`output_TKB/xem_tkb.html`).
+- **Mục tiêu:** Công cụ Web tĩnh + PowerShell Bridge (100% Read-Only) xếp TKB, canh slot trống & tra cứu học phần SGU cho cá nhân và nhóm bạn thân.
+- **Stack:** `HTML5 / CSS3 / Vanilla ES6 Class` (`web/`, không build tool, hỗ trợ cả `file://`) + `Windows PowerShell 5.1` Local Bridge (`scripts/web_bridge.ps1` + `scripts/bridge/*.ps1`, bind `127.0.0.1`) + launcher `mo_web.bat`.
 - **Lệnh hay dùng (trong `~/Desktop/DuAnXepLich/`):**
-  - Build & Run: `xep_lich.bat` (hoặc `g++ -std=c++17 -Wall -Wextra -Imain -finput-charset=UTF-8 -fexec-charset=UTF-8 main/main.cpp main/api/SchoolApiClient.cpp main/solver/ScheduleSolver.cpp main/solver/HtmlExporter.cpp main/models/Schedule.cpp main/models/NhomLop.cpp main/models/Session.cpp -o xep_lich.exe`)
-  - Chạy nhanh lẻ: `xep_lich.exe`, `canh_slot.bat`, `tra_cuu_da_dk.bat`, `lay_lenh_dkmh.bat`
+  - Chạy Web App (1-click): `mo_web.bat` (hoặc `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/web_bridge.ps1 -NoOpen`)
+  - Test tự động: `node --test tests/characterization_solver.test.js` và `powershell -NoProfile -ExecutionPolicy Bypass -File tests/bridge_http.test.ps1`
+  - CLI dự phòng rời: `canh_slot.bat`, `tra_cuu_da_dk.bat`, `lay_lenh_dkmh.bat`
 
 ## 2. Bản đồ Nguồn chân lý (Append-Only — CHỈ CỘNG DỒN, CẤM XÓA)
 | Hạng mục | Trạng thái | Tệp nguồn chân lý trong repo |
 | :--- | :--- | :--- |
-| **1-Page Spec** | ✅ | `docs/MINI_SPEC.md` (`<= 50 dòng`, khóa Non-Goals) |
-| **Core C++ CLI & Solver** | ✅ | `main/main.cpp`, `main/api/SchoolApiClient.{h,cpp}`, `main/models/`, `main/solver/` |
+| **1-Page Spec** | ✅ | `docs/MINI_SPEC.md` (`<= 30 dòng`, khóa phạm vi Web + Bridge) |
+| **Core C++ CLI & Solver (v2 cũ)** | 📦 | Đã gỡ `main/`, `xep_lich.exe`, `xep_lich.bat` sau khi port sang Web OOAD |
 | **PowerShell API & Watcher** | ✅ | `scripts/sgu_api_common.ps1`, `scripts/fetch_api.ps1`, `scripts/watch_slot.ps1`, `scripts/check_registered.ps1`, `scripts/get_dkmh_login_js.ps1` |
-| **Launcher & Docs** | ✅ | `xep_lich.bat`, `canh_slot.bat`, `tra_cuu_da_dk.bat`, `lay_lenh_dkmh.bat`, `README.md` |
+| **PowerShell Web Bridge (Modular)** | ✅ | `scripts/web_bridge.ps1`, `scripts/bridge/{HttpHelpers,LocalStore,ApiRouter}.ps1`, `mo_web.bat` (PASS 22/22) |
+| **Web Frontend OOAD (4 phân hệ)** | ✅ | `web/index.html`, `web/css/{tokens,base,planner,timetable,components}.css`, `web/js/{utils,models,solver,api,ui}/*`, `web/js/main.js` (PASS 18/18 JS + 12/12 E2E) |
+| **Bộ Test Tự động** | ✅ | `tests/characterization_solver.test.js` (6/6), `tests/bridge_http.test.ps1` (22/22) |
+| **Launcher dự phòng & Docs** | ✅ | `canh_slot.bat`, `tra_cuu_da_dk.bat`, `lay_lenh_dkmh.bat`, `README.md` (hướng dẫn chi tiết), `.gitignore` |
 
 ## 3. Bất biến / Quy tắc Nghiệp vụ & An toàn Lõi (1 dòng/mục)
-- **`GUARD-01` 100% Read-Only:** Tuyệt đối KHÔNG gửi request tự động đăng ký học phần (auto-enroll) để tránh vi phạm & bị ban tài khoản.
-- **`GUARD-02` Sàn Rate-Limit Canh Slot:** `scripts/watch_slot.ps1` khóa cứng sàn `>= 15s` (+ random jitter `±3s`), chỉ gửi 1 request `w-locdsnhomto` / chu kỳ cho toàn bộ danh sách canh.
-- **`INV-01` Tương thích ngược `input.txt`:** Hỗ trợ song song định dạng cũ (10 cột) và mới (11 cột thêm `SoTC`), giữ nguyên các file `.bat` cũ.
-- **`INV-02` Bảo mật Secret:** `token.txt`, `account.txt`, `input.txt`, `last_filter.txt`, `catalog_cache.txt`, `output_TKB/`, `ket_qua_dang_ky.pdf`, `xep_lich.exe` bắt buộc nằm trong `.gitignore`.
+- **`GUARD-01` 100% Read-Only:** Tuyệt đối KHÔNG gửi request tự động đăng ký học phần (`auto-enroll`).
+- **`GUARD-02` Sàn Rate-Limit Canh Slot:** Khóa cứng sàn `>= 15s` (+ jitter `±3s`) ở `watch_slot.ps1` & `SlotWatcherController.js`, cộng guard `>= 12s` server-side tại `/api/sgu/watch-check` (`ApiRouter.ps1`).
+- **`GUARD-03` Localhost-Only Bridge:** `web_bridge.ps1` chỉ bind `http://127.0.0.1:<port>/`, chặn CSRF `Origin` ngoài loopback và chặn path traversal (kể cả prefix bypass) ngoài `web/`.
+- **`INV-01` Tương thích ngược `input.txt` & `last_filter.txt`:** Hỗ trợ 10 & 11 cột `input.txt` + đọc/ghi `last_filter.txt` UTF-8 có dấu (Smart Accent Matching: gõ có dấu khớp chính xác dấu, gõ không dấu khớp linh hoạt).
+- **`INV-02` Bảo mật Secret & Video:** `token.txt`, `account.txt`, `input.txt`, `last_filter.txt`, `catalog_cache.txt`, `output_TKB/`, `ket_qua_dang_ky.pdf`, `tests/evidence/videos/` nằm trong `.gitignore`.
 
 ## 4. Quyết định Kiến trúc, Phương án ĐÃ LOẠI BỎ & Quay lui Thác nước
-- **Chọn:** Giữ native C++17 + PowerShell + `xem_tkb.html` tĩnh; gộp menu chính trong `xep_lich.exe`; ưu tiên API `dkmh.sgu.edu.vn` realtime với fallback `thongtindaotao.sgu.edu.vn` qua hàm dùng chung `Invoke-SguDkmhGroupsApi`.
-- **Loại bỏ:** Web App/Server cục bộ (user chốt tập trung tính năng CLI thay vì web); Auto-enroll (rủi ro ban tài khoản); Xuất PNG/`.ics`/ghép lịch đã ĐK (ngoài phạm vi v2); Dự án `Bookstore` (đã xóa sạch khỏi workspace & `Raymond_Brain` theo yêu cầu).
+- **Chọn:** Kiến trúc OOAD ES6 Class nạp qua `<script defer>` (giữ 100% Offline `file://` + 0 build tool), CSS chia 5 file theo vai trò, PowerShell Bridge chia 3 module trong `scripts/bridge/`, và Smart Accent Matching cho lọc giảng viên & tìm môn.
+- **Quay lui từ v2:** Đã loại bỏ C++17 CLI (`main/`, `xep_lich.exe`) theo yêu cầu người dùng; giữ 3 `.bat` PowerShell rời làm dự phòng.
+- **Loại bỏ:** Node.js/React/Vite build step; `<script type="module">` (CORS khi mở `file://`); Auto-enroll; Side-by-Side 2 TKB & xuất ảnh PNG.
 
 ## 5. Bẫy Kỹ thuật & Gotchas Đang Hiệu lực
-- Windows PowerShell 5.1: dùng `;` thay `&&`/`||`, chú ý encoding UTF-8 không BOM (`Write-Utf8LinesNoBom`) khi ghi file từ PowerShell sang C++.
-- Trong C++ `main.cpp`, luôn dùng `getline` (không trộn `cin >>`) để tránh nuốt ký tự `\n` khi quay vòng Menu chính.
-- Đặt biến môi trường `NO_AUTO_OPEN=1` khi chạy test CLI tự động để không bật trình duyệt mở `xem_tkb.html`.
+- Windows PowerShell 5.1: dùng `;` thay `&&`/`||`, **bắt buộc lưu file `.ps1` có chuỗi tiếng Việt ở định dạng UTF-8 CÓ BOM** (tránh vỡ dấu JSON), ghi dữ liệu file người dùng bằng UTF-8 không BOM (`Write-Utf8LinesNoBom`), **tuyệt đối không** đưa kết quả `Get-Content` vào `ConvertTo-Json -Depth 10`, và trả mảng bằng `return ,$arrayList`.
+- Dữ liệu lịch học SGU tách 2 đợt trước/sau Tết cùng Thứ/Tiết: luôn deduplicate theo `Thu|TietBD|SoTiet` qua `Convert-UniqueTkbSessions` (`LocalStore.ps1`) và `RegisteredViewController.js`.
+- Khi test `web_bridge.ps1` tự động, luôn truyền `-NoOpen` và `-RootDir` trỏ vào thư mục scratch để không ghi đè dữ liệu thật.
 
 ## 6. Liên kết nhanh
 - Nhật ký gần nhất: [[01-Projects/xeplichhocphan/WorkLog/2026-12-10|2026-12-10]] | Mục lục: [[INDEX]]

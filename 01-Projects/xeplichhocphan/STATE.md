@@ -14,9 +14,9 @@ index: "[[INDEX]]"
 <!-- L1 Memory (Mục tiêu 80–150 dòng, trần cứng <= 200 dòng). Bản đồ Nguồn chân lý CHỈ CỘNG DỒN, CẤM XÓA. -->
 
 ## 0. Biên bản Bàn giao Ca (Shift Handoff — Đọc đầu tiên)
-- **Đang ở:** Nhánh `main` (`HEAD: 93dc786`, working tree sạch — đã commit & push).
-- **Ca trước đã làm & Kiểm chứng:** Khôi phục UTF-8 BOM cho `web_bridge.ps1`, `ApiRouter.ps1`, `LocalStore.ps1` (sửa lỗi vỡ font `"Sai MSSV hoáº·c..."` trên PS 5.1); đổi nút header sang `Đăng xuất (<MSSV>)` xóa sạch `token.txt` + `account.txt` khi bấm; giữ cơ chế lazy refresh token khi gặp `401` (không polling 10p); xác nhận `/api/sgu/dkmh-login-js` luôn ép gọi `thongtindaotao` lấy `localStorage` mới từ `account.txt`; viết lại chẩn đoán 0 lịch (`TimetableView.renderDiagnosis`) sang tiếng Việt tự nhiên + gợi ý đúng bộ lọc đang chặn | **Verified:** `PASS` (`node --check` 3/3 JS, `node --test tests/characterization_solver.test.js` 9/9, `tests/bridge_http.test.ps1` 35/35, Playwright E2E + video `tests/evidence/videos/fix/20261211_fix_auth_utf8_logout_keepalive.webm`).
-- **Ngõ cụt đã thử (Cấm lặp lại):** Không dùng timer keep-alive 10 phút gọi `/api/auth/refresh` liên tục gây tốn request thừa; không lưu file `.ps1` có chuỗi tiếng Việt thiếu UTF-8 BOM.
+- **Đang ở:** Nhánh `main` (`HEAD: 93dc786`, working tree sạch — `graphify-out/` đã ẩn qua `~/.gitignore_global`).
+- **Ca trước đã làm & Kiểm chứng:** Nâng cấp hạ tầng tra cứu 3 tầng (`Raymond_Brain` + `Graphify` AST 0-token + `rg 16.0.0`); thiết lập Global Git Hooks (`~/.git-hooks/`) + `~/.gitignore_global` + `bootstrap-laptop.ps1`; khởi tạo `graphify update .` trên `DuAnXepLich` (268 nodes, 429 edges, 25 communities) | **Verified:** `PASS` (`rg --version`, Global Hook test có/không `graphify-out/`, đo đối chiếu `query`/`affected`/`rg`). Không sửa code ứng dụng `xeplichhocphan`.
+- **Ngõ cụt đã thử (Cấm lặp lại):** Không dùng script mặc định của `graphify hook install` làm global hook vì hardcode `_PINNED` Python và tự đẻ `graphify-out/` rác vào repo chưa opt-in.
 - **Việc đầu tiên ca sau làm + DoD:** Mở `mo_web.bat` test thực tế đăng nhập sai mật khẩu, bấm `Đăng xuất (<MSSV>)`, tạo lệnh `JS DKMH` và test Xuất CSV vào Excel → **Xong khi:** Người dùng xác nhận toàn bộ luồng thật trên cổng SGU chạy mượt.
 - **Ca sau PHẢI đọc trước (L1.5):**
   - `web/js/ui/AuthModalController.js` & `scripts/sgu_api_common.ps1` [rg: `setSignedInUser|Invoke-SguPostApi`] — nếu chỉnh luồng đăng nhập/đăng xuất hoặc làm mới token khi `401`.
@@ -59,6 +59,7 @@ index: "[[INDEX]]"
 - Windows PowerShell 5.1: dùng `;` thay `&&`/`||`, **bắt buộc lưu file `.ps1` có chuỗi tiếng Việt ở định dạng UTF-8 CÓ BOM** (tránh vỡ dấu JSON), ghi dữ liệu file người dùng bằng UTF-8 không BOM (`Write-Utf8LinesNoBom`), **tuyệt đối không** đưa kết quả `Get-Content` vào `ConvertTo-Json -Depth 10`, và trả mảng bằng `return ,$arrayList`.
 - Dữ liệu lịch học SGU tách 2 đợt trước/sau Tết cùng Thứ/Tiết: luôn deduplicate theo `Thu|TietBD|SoTiet` qua `Convert-UniqueTkbSessions` (`LocalStore.ps1`) và `RegisteredViewController.js`.
 - Khi test `web_bridge.ps1` tự động, luôn truyền `-NoOpen` và `-RootDir` trỏ vào thư mục scratch để không ghi đè dữ liệu thật.
+- Repo đã dựng sẵn `graphify-out/` (AST code-only 0 token) và được Global Git Hook (`~/.git-hooks/`) tự rebuild nền sau mỗi commit; nếu đổi cấu trúc/chữ ký mà chưa commit, chạy `graphify update .` thủ công.
 
 ## 6. Liên kết nhanh
 - Nhật ký gần nhất: [[01-Projects/xeplichhocphan/WorkLog/2026-12-11|2026-12-11]] | Mục lục: [[INDEX]]

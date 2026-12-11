@@ -4,8 +4,8 @@ project: "xeplichhocphan"
 track: "quick-ship"
 workspace: "~/Desktop/DuAnXepLich"
 status: active
-phase: "Hoàn tất refactor OOAD (Web JS/CSS + PS Bridge) + Smart Accent tiếng Việt có dấu (đã push f793707, PASS 100%)"
-updated: 2026-12-10
+phase: "Xuất 1 CSV & Xuất hết CSV vào output_TKB/ + Fast-fix 7 vấn đề UI/UX (PASS 100%, chưa commit)"
+updated: 2026-12-11
 index: "[[INDEX]]"
 ---
 
@@ -14,16 +14,16 @@ index: "[[INDEX]]"
 <!-- L1 Memory (Mục tiêu 80–150 dòng, trần cứng <= 200 dòng). Bản đồ Nguồn chân lý CHỈ CỘNG DỒN, CẤM XÓA. -->
 
 ## 0. Biên bản Bàn giao Ca (Shift Handoff — Đọc đầu tiên)
-- **Đang ở:** Nhánh `main` (`HEAD: f793707`, đã `git push origin main`, working tree clean).
-- **Ca trước đã làm & Kiểm chứng:** Refactor toàn bộ dự án sang kiến trúc OOAD chuẩn (`web/js/{utils,models,solver,api,ui,main}`, tách `web/css/` thành 5 file, tách `scripts/web_bridge.ps1` sang `scripts/bridge/{HttpHelpers,LocalStore,ApiRouter}.ps1` + fix UTF-8 BOM), nâng cấp lọc giảng viên & tìm môn hỗ trợ tiếng Việt có dấu (Smart Accent Matching), viết chi tiết `README.md` và push `f793707` | **Verified:** `PASS` (`node --check` 18/18 JS, `node --test tests/characterization_solver.test.js` 6/6, `tests/bridge_http.test.ps1` 22/22 gồm 9/9 PS1 AST + UTF-8 + CSRF/Traversal/Rate-limit, Playwright E2E 12/12 + video `tests/evidence/videos/refactor/20261210_refactor_ooad_studio.webm` gồm Desktop/F5/Ghost/Popover/4 Tab/Dark/Mobile/Offline `file://`).
-- **Ngõ cụt đã thử (Cấm lặp lại):** Không dùng `<script type="module">` (vướng CORS khi mở `file://`); không truyền `Get-Content` vào `ConvertTo-Json -Depth 10` trong PS 5.1; không lưu `.ps1` có chuỗi tiếng Việt thiếu UTF-8 BOM (PS 5.1 sẽ làm vỡ dấu JSON trả về).
-- **Việc đầu tiên ca sau làm + DoD:** Dùng thực tế qua `mo_web.bat` với tài khoản SGU thật (chọn môn, lọc giảng viên tiếng Việt có dấu, canh slot) hoặc triển khai tính năng mở rộng nếu người dùng yêu cầu → **Xong khi:** người dùng xác nhận luồng thực tế trơn tru hoặc chốt yêu cầu mới.
+- **Đang ở:** Nhánh `main` (`HEAD: f793707`, working tree có 22 tệp đã sửa chưa commit + 2 video bằng chứng gitignored).
+- **Ca trước đã làm & Kiểm chứng:** Bổ sung tính năng **Xuất 1 CSV** & **Xuất hết (N)** ghi thẳng vào `output_TKB/` qua `POST /api/local/export-csv` (`Save-ExportCsvFiles` validate regex + canonical path chống traversal, giữ đúng 1 UTF-8 BOM cho Excel, dọn `thoikhoabieu_*.csv` cũ khi `clearOld=true` và bảo toàn `xem_tkb.html`), chia batch `200` file/request trên `main.js` kèm hộp xác nhận khi `> 200` lịch và fallback tải `thoikhoabieu_tat_ca.csv` khi mở `file://` | **Verified:** `PASS` (`node --check` 18/18 JS, `node --test tests/characterization_solver.test.js` 9/9, `tests/bridge_http.test.ps1` 34/34, Playwright E2E 7/7 + video `tests/evidence/videos/fix/20261211_fix_export_csv_output_tkb.webm`).
+- **Ngõ cụt đã thử (Cấm lặp lại):** Không gửi quá 200 file CSV/request tới `ConvertFrom-Json` trên PowerShell 5.1 (tránh vượt giới hạn 2MB mặc định); không xóa file cũ trong `output_TKB/` trước khi validate toàn bộ payload (tránh mất dữ liệu khi request lỗi); không để trùng 2 ký tự UTF-8 BOM khi ghi file từ chuỗi đã có `\uFEFF`.
+- **Việc đầu tiên ca sau làm + DoD:** Commit/push 22 tệp đã sửa (nếu người dùng đồng ý), sau đó mở `mo_web.bat` test thực tế **Xuất 1 CSV** / **Xuất hết** vào `output_TKB/` và mở thử bằng Excel → **Xong khi:** `git status` sạch và người dùng xác nhận file CSV mở chuẩn tiếng Việt trên Excel.
 - **Ca sau PHẢI đọc trước (L1.5):**
-  - `docs/MINI_SPEC.md` [toàn file, `<= 25 dòng`] — phạm vi Web tĩnh + Bridge & Non-Goals.
-  - `web/js/solver/ScheduleSolver.js` & `web/js/utils/StringUtils.js` [rg: `solve|smartIncludes`] — nếu chỉnh thuật toán xếp lịch hoặc Smart Accent Matching.
-  - `scripts/bridge/ApiRouter.ps1` [rg: `Handle-ApiRequest|Handle-SguProxyRoute`] — nếu thêm/sửa endpoint Bridge.
-  - `web/js/main.js` [rg: `runSolver|renderActiveSolution`] — nếu chỉnh luồng điều phối UI.
-- **Đang chờ / Blocker:** Không có blocker; sản phẩm đã sẵn sàng sử dụng & đã push GitHub.
+  - `scripts/bridge/LocalStore.ps1` & `scripts/bridge/ApiRouter.ps1` [rg: `Save-ExportCsvFiles|/api/local/export-csv`] — nếu chỉnh logic xuất/dọn file trong `output_TKB/`.
+  - `web/js/solver/CsvExporter.js` & `web/js/main.js` [rg: `exportCurrentCsv|exportAllCsv|buildMergedCsv`] — nếu chỉnh định dạng CSV hoặc batch size.
+  - `web/js/solver/FilterCriteria.js` & `web/js/models/NhomLop.js` [rg: `parseSlotRules|violatesSlotRules`] — nếu mở rộng cú pháp lọc tiết/buổi.
+  - `web/js/ui/TimetableView.js` & `web/js/ui/CourseSidebarView.js` [rg: `buildCourseColorMap|clearGhost`] — nếu chỉnh bảng màu môn hoặc danh sách nhóm sidebar.
+- **Đang chờ / Blocker:** Chờ người dùng xác nhận commit & push Git cho 22 tệp vừa sửa.
 
 ## 1. Mục tiêu, Tech Stack & Lệnh Chạy Nhanh
 - **Mục tiêu:** Công cụ Web tĩnh + PowerShell Bridge (100% Read-Only) xếp TKB, canh slot trống & tra cứu học phần SGU cho cá nhân và nhóm bạn thân.
@@ -39,9 +39,9 @@ index: "[[INDEX]]"
 | **1-Page Spec** | ✅ | `docs/MINI_SPEC.md` (`<= 30 dòng`, khóa phạm vi Web + Bridge) |
 | **Core C++ CLI & Solver (v2 cũ)** | 📦 | Đã gỡ `main/`, `xep_lich.exe`, `xep_lich.bat` sau khi port sang Web OOAD |
 | **PowerShell API & Watcher** | ✅ | `scripts/sgu_api_common.ps1`, `scripts/fetch_api.ps1`, `scripts/watch_slot.ps1`, `scripts/check_registered.ps1`, `scripts/get_dkmh_login_js.ps1` |
-| **PowerShell Web Bridge (Modular)** | ✅ | `scripts/web_bridge.ps1`, `scripts/bridge/{HttpHelpers,LocalStore,ApiRouter}.ps1`, `mo_web.bat` (PASS 22/22) |
-| **Web Frontend OOAD (4 phân hệ)** | ✅ | `web/index.html`, `web/css/{tokens,base,planner,timetable,components}.css`, `web/js/{utils,models,solver,api,ui}/*`, `web/js/main.js` (PASS 18/18 JS + 12/12 E2E) |
-| **Bộ Test Tự động** | ✅ | `tests/characterization_solver.test.js` (6/6), `tests/bridge_http.test.ps1` (22/22) |
+| **PowerShell Web Bridge (Modular)** | ✅ | `scripts/web_bridge.ps1`, `scripts/bridge/{HttpHelpers,LocalStore,ApiRouter}.ps1`, `mo_web.bat` (PASS 34/34) |
+| **Web Frontend OOAD (4 phân hệ)** | ✅ | `web/index.html`, `web/css/{tokens,base,planner,timetable,components}.css`, `web/js/{utils,models,solver,api,ui}/*`, `web/js/main.js` (PASS 18/18 JS + 7/7 E2E CSV) |
+| **Bộ Test Tự động** | ✅ | `tests/characterization_solver.test.js` (9/9), `tests/bridge_http.test.ps1` (34/34) |
 | **Launcher dự phòng & Docs** | ✅ | `canh_slot.bat`, `tra_cuu_da_dk.bat`, `lay_lenh_dkmh.bat`, `README.md` (hướng dẫn chi tiết), `.gitignore` |
 
 ## 3. Bất biến / Quy tắc Nghiệp vụ & An toàn Lõi (1 dòng/mục)
@@ -52,7 +52,7 @@ index: "[[INDEX]]"
 - **`INV-02` Bảo mật Secret & Video:** `token.txt`, `account.txt`, `input.txt`, `last_filter.txt`, `catalog_cache.txt`, `output_TKB/`, `ket_qua_dang_ky.pdf`, `tests/evidence/videos/` nằm trong `.gitignore`.
 
 ## 4. Quyết định Kiến trúc, Phương án ĐÃ LOẠI BỎ & Quay lui Thác nước
-- **Chọn:** Kiến trúc OOAD ES6 Class nạp qua `<script defer>` (giữ 100% Offline `file://` + 0 build tool), CSS chia 5 file theo vai trò, PowerShell Bridge chia 3 module trong `scripts/bridge/`, và Smart Accent Matching cho lọc giảng viên & tìm môn.
+- **Chọn:** Giao diện **Clean Academic Workspace** (Light-First + Dark Mode), Ma trận Thời gian nghỉ/tránh 2 chiều với cú pháp `t4:4`, `t4:1-3 t4:5-7`, Cơ sở học thống nhất (`↑`/`↓`/`Cấm`), lưu đủ 100% nhóm vào `input.txt` (`Ẩn nhóm đã đầy` chỉ lọc khi hiển thị/xếp lịch), và bảng 10 màu cố định theo mã môn.
 - **Quay lui từ v2:** Đã loại bỏ C++17 CLI (`main/`, `xep_lich.exe`) theo yêu cầu người dùng; giữ 3 `.bat` PowerShell rời làm dự phòng.
 - **Loại bỏ:** Node.js/React/Vite build step; `<script type="module">` (CORS khi mở `file://`); Auto-enroll; Side-by-Side 2 TKB & xuất ảnh PNG.
 
@@ -62,4 +62,4 @@ index: "[[INDEX]]"
 - Khi test `web_bridge.ps1` tự động, luôn truyền `-NoOpen` và `-RootDir` trỏ vào thư mục scratch để không ghi đè dữ liệu thật.
 
 ## 6. Liên kết nhanh
-- Nhật ký gần nhất: [[01-Projects/xeplichhocphan/WorkLog/2026-12-10|2026-12-10]] | Mục lục: [[INDEX]]
+- Nhật ký gần nhất: [[01-Projects/xeplichhocphan/WorkLog/2026-12-11|2026-12-11]] | Mục lục: [[INDEX]]

@@ -48,14 +48,14 @@ index: "[[INDEX]]"
 ### `track: quick-ship`
 | Hạng mục | Trạng thái | Tệp nguồn chân lý trong repo |
 | :--- | :--- | :--- |
-| **1-Page Spec** | ⬜ | `docs/MINI_SPEC.md` (`<= 50 dòng`, khóa Non-Goals) |
-| **Code & Deploy** | ⬜ | `src/`, `README.md` *(dùng `dev-core` khi fix/git)* |
+| **Mini Spec & Blueprint** | ⬜ | `docs/MINI_SPEC.md` (`<= 80 dòng`, OOAD Lite + Non-Goals) |
+| **Code, UI Studio & Deploy** | ⬜ | `src/` (`core/`/`adapters/`/`ui/`), `README.md` *(Ngày 2+ dùng `dev-core`)* |
 
 ### `track: ai-eval-lab`
 | Hạng mục | Trạng thái | Tệp nguồn chân lý trong repo |
 | :--- | :--- | :--- |
 | **Pipeline & Guardrails** | ⬜ | `docs/PIPELINE_SPEC.md` (I/O Contract, DAG, Kill-Switch) |
-| **Golden / OOS Data** | ⬜ | `datasets/golden/` |
+| **Prompts, Golden & Fixtures** | ⬜ | `prompts/`, `datasets/golden/`, `datasets/fixtures/` (Record-Replay) |
 | **Baseline & Eval** | ⬜ | `reports/eval_baseline.json` (Baseline: `...` \| Latest: `...`) |
 
 ### `track: general`

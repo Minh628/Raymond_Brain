@@ -10,6 +10,7 @@
 | Dự án | Workspace cục bộ | Trạng thái | Tệp trạng thái (L1) |
 | :--- | :--- | :--- | :--- |
 | **xeplichhocphan** (Công cụ Xếp TKB SGU) | `~/Desktop/DuAnXepLich` | Fix UTF-8 BOM, Đăng xuất header, Lazy Token & Chẩn đoán 0 lịch (`93dc786`, đã push) | [xeplichhocphan STATE](01-Projects/xeplichhocphan/STATE.md) |
+| **agent-skill** (Global Rules & Skills v2.1) | `~/.agents/skills` | Đã chốt v2.1 (`324347f` skills, `cc227ea` rules + `always_on` + hardlink `GEMINI.md`), chưa push remote | [agent-skill STATE](01-Projects/agent-skill/STATE.md) |
 
 ## Kho Tri thức Dùng chung (`02-Knowledge/`)
 - Lưu kiến thức tái sử dụng theo chủ đề/stack (`Backend/`, `Frontend/`, `AI/`, `DevOps/`, `Database/`, `System-Design/`...). Tự tạo thư mục con khi lưu ghi chú mới qua `save note`.

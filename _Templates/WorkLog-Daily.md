@@ -11,11 +11,11 @@ index: "[[INDEX]]"
 <!-- Mỗi phiên tối đa 15–20 dòng. Cấm dán raw terminal log hoặc diff dài. -->
 
 ## Phiên 1
-- **Đã làm:**
+- **Đã làm & Verified (`PASS` kèm lệnh / `CHƯA TEST` / `FAIL`):**
   - ...
 - **Tệp tạo/sửa chính:**
   - ...
-- **Quyết định / Quay lui (nếu có):**
+- **Quyết định / Ngõ cụt đã thử:**
   - ...
-- **Kế hoạch phiên sau:**
+- **Bàn giao ca sau (`L1.5` & Việc #1):**
   - ...

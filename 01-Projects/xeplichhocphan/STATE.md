@@ -4,7 +4,7 @@ project: "xeplichhocphan"
 track: "quick-ship"
 workspace: "~/Desktop/DuAnXepLich"
 status: active
-phase: "Xuất 1 CSV & Xuất hết CSV vào output_TKB/ + Fast-fix 7 vấn đề UI/UX (PASS 100%, chưa commit)"
+phase: "Fix UTF-8 BOM Bridge, nút Đăng xuất header, lazy token refresh & chẩn đoán 0 lịch dễ hiểu (93dc786)"
 updated: 2026-12-11
 index: "[[INDEX]]"
 ---
@@ -14,16 +14,15 @@ index: "[[INDEX]]"
 <!-- L1 Memory (Mục tiêu 80–150 dòng, trần cứng <= 200 dòng). Bản đồ Nguồn chân lý CHỈ CỘNG DỒN, CẤM XÓA. -->
 
 ## 0. Biên bản Bàn giao Ca (Shift Handoff — Đọc đầu tiên)
-- **Đang ở:** Nhánh `main` (`HEAD: f793707`, working tree có 22 tệp đã sửa chưa commit + 2 video bằng chứng gitignored).
-- **Ca trước đã làm & Kiểm chứng:** Bổ sung tính năng **Xuất 1 CSV** & **Xuất hết (N)** ghi thẳng vào `output_TKB/` qua `POST /api/local/export-csv` (`Save-ExportCsvFiles` validate regex + canonical path chống traversal, giữ đúng 1 UTF-8 BOM cho Excel, dọn `thoikhoabieu_*.csv` cũ khi `clearOld=true` và bảo toàn `xem_tkb.html`), chia batch `200` file/request trên `main.js` kèm hộp xác nhận khi `> 200` lịch và fallback tải `thoikhoabieu_tat_ca.csv` khi mở `file://` | **Verified:** `PASS` (`node --check` 18/18 JS, `node --test tests/characterization_solver.test.js` 9/9, `tests/bridge_http.test.ps1` 34/34, Playwright E2E 7/7 + video `tests/evidence/videos/fix/20261211_fix_export_csv_output_tkb.webm`).
-- **Ngõ cụt đã thử (Cấm lặp lại):** Không gửi quá 200 file CSV/request tới `ConvertFrom-Json` trên PowerShell 5.1 (tránh vượt giới hạn 2MB mặc định); không xóa file cũ trong `output_TKB/` trước khi validate toàn bộ payload (tránh mất dữ liệu khi request lỗi); không để trùng 2 ký tự UTF-8 BOM khi ghi file từ chuỗi đã có `\uFEFF`.
-- **Việc đầu tiên ca sau làm + DoD:** Commit/push 22 tệp đã sửa (nếu người dùng đồng ý), sau đó mở `mo_web.bat` test thực tế **Xuất 1 CSV** / **Xuất hết** vào `output_TKB/` và mở thử bằng Excel → **Xong khi:** `git status` sạch và người dùng xác nhận file CSV mở chuẩn tiếng Việt trên Excel.
+- **Đang ở:** Nhánh `main` (`HEAD: 93dc786`, working tree sạch — đã commit & push).
+- **Ca trước đã làm & Kiểm chứng:** Khôi phục UTF-8 BOM cho `web_bridge.ps1`, `ApiRouter.ps1`, `LocalStore.ps1` (sửa lỗi vỡ font `"Sai MSSV hoáº·c..."` trên PS 5.1); đổi nút header sang `Đăng xuất (<MSSV>)` xóa sạch `token.txt` + `account.txt` khi bấm; giữ cơ chế lazy refresh token khi gặp `401` (không polling 10p); xác nhận `/api/sgu/dkmh-login-js` luôn ép gọi `thongtindaotao` lấy `localStorage` mới từ `account.txt`; viết lại chẩn đoán 0 lịch (`TimetableView.renderDiagnosis`) sang tiếng Việt tự nhiên + gợi ý đúng bộ lọc đang chặn | **Verified:** `PASS` (`node --check` 3/3 JS, `node --test tests/characterization_solver.test.js` 9/9, `tests/bridge_http.test.ps1` 35/35, Playwright E2E + video `tests/evidence/videos/fix/20261211_fix_auth_utf8_logout_keepalive.webm`).
+- **Ngõ cụt đã thử (Cấm lặp lại):** Không dùng timer keep-alive 10 phút gọi `/api/auth/refresh` liên tục gây tốn request thừa; không lưu file `.ps1` có chuỗi tiếng Việt thiếu UTF-8 BOM.
+- **Việc đầu tiên ca sau làm + DoD:** Mở `mo_web.bat` test thực tế đăng nhập sai mật khẩu, bấm `Đăng xuất (<MSSV>)`, tạo lệnh `JS DKMH` và test Xuất CSV vào Excel → **Xong khi:** Người dùng xác nhận toàn bộ luồng thật trên cổng SGU chạy mượt.
 - **Ca sau PHẢI đọc trước (L1.5):**
-  - `scripts/bridge/LocalStore.ps1` & `scripts/bridge/ApiRouter.ps1` [rg: `Save-ExportCsvFiles|/api/local/export-csv`] — nếu chỉnh logic xuất/dọn file trong `output_TKB/`.
-  - `web/js/solver/CsvExporter.js` & `web/js/main.js` [rg: `exportCurrentCsv|exportAllCsv|buildMergedCsv`] — nếu chỉnh định dạng CSV hoặc batch size.
-  - `web/js/solver/FilterCriteria.js` & `web/js/models/NhomLop.js` [rg: `parseSlotRules|violatesSlotRules`] — nếu mở rộng cú pháp lọc tiết/buổi.
-  - `web/js/ui/TimetableView.js` & `web/js/ui/CourseSidebarView.js` [rg: `buildCourseColorMap|clearGhost`] — nếu chỉnh bảng màu môn hoặc danh sách nhóm sidebar.
-- **Đang chờ / Blocker:** Chờ người dùng xác nhận commit & push Git cho 22 tệp vừa sửa.
+  - `web/js/ui/AuthModalController.js` & `scripts/sgu_api_common.ps1` [rg: `setSignedInUser|Invoke-SguPostApi`] — nếu chỉnh luồng đăng nhập/đăng xuất hoặc làm mới token khi `401`.
+  - `web/js/ui/TimetableView.js` & `web/js/solver/ScheduleSolver.js` [rg: `renderDiagnosis|_filterCourses`] — nếu chỉnh thông báo chẩn đoán không có lịch hợp lệ.
+  - `scripts/bridge/LocalStore.ps1` & `scripts/bridge/ApiRouter.ps1` [rg: `Save-ExportCsvFiles|/api/sgu/dkmh-login-js`] — nếu chỉnh xuất CSV hoặc tạo lệnh JS DKMH.
+- **Đang chờ / Blocker:** Không có.
 
 ## 1. Mục tiêu, Tech Stack & Lệnh Chạy Nhanh
 - **Mục tiêu:** Công cụ Web tĩnh + PowerShell Bridge (100% Read-Only) xếp TKB, canh slot trống & tra cứu học phần SGU cho cá nhân và nhóm bạn thân.

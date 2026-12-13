@@ -3,6 +3,8 @@ type: project-state
 project: "<TenDuAn>"
 track: "ooad-sdlc" # ooad-sdlc | quick-ship | ai-eval-lab | general
 workspace: "<DuongDanWorkspace>"
+extra_workspaces: "" # Tùy chọn cho dự án đa repo, VD: "~/repo-b, ~/repo-c"
+knowledge_tags: "" # Tùy chọn nối với 02-Knowledge/, VD: "dotnet, security, playwright"
 status: active
 phase: "Pha 0"
 updated: YYYY-MM-DD
@@ -11,68 +13,70 @@ index: "[[INDEX]]"
 
 # STATE — <TenDuAn>
 
-<!-- Trần mục tiêu 80–150 dòng (trần cứng <= 200 dòng). KHÔNG nhồi raw schema/Use Case/log dài — chỉ giữ tín hiệu lõi + đường dẫn gốc. Tự tỉa Gotchas > 30 ngày / đã sửa khi chạy end. -->
+<!-- Mục tiêu 100–200 dòng (trần cứng <= 260). Cấm nhồi raw schema/log/diff dài. Auto-Dream: xóa mâu thuẫn & tỉa Gotchas > 30 ngày khi `end`. -->
 
-## 0. Biên bản Bàn giao Ca (Shift Handoff — <= 10 dòng, Đọc đầu tiên)
-- **Đang ở:** `<Pha / Nhánh / HEAD: <short-hash> / Tình trạng Git>`
-- **Ca trước đã làm & Kiểm chứng:** `<việc xong>` | **Verified:** `<PASS: lệnh / CHƯA TEST / FAIL: lỗi>`
-- **Ngõ cụt đã thử (Cấm lặp lại):** `Không có` *(hoặc `Đã thử X nhưng hỏng vì Y`)*
-- **Việc đầu tiên ca sau làm + DoD:** `<đúng 1 mục tiêu kế tiếp>` → **Xong khi:** `<tiêu chí kiểm chứng>`
-- **Ca sau PHẢI đọc trước (L1.5):** `<file> [<mục/rg/hàm>] — <đọc để làm gì>` *(1–4 mục, `<= 150 dòng/tệp`)*
-- **Đang chờ / Blocker:** `Không có` *(hoặc Gate / lỗi chặn / việc kế tiếp `[ ]`)*
+## 0. Shift Capsule (Đọc đầu tiên — 20–35 dòng)
+- **Đang ở:** `<Pha | nhánh | HEAD: <short-hash> | Git sạch/dirty>` *(ghi đủ HEAD cho cả extra_workspaces nếu có)*
+- **Mạch phiên trước:** `<2–4 câu cụ thể: vừa sửa file/hàm nào, vì sao chọn cách đó, kết quả thực tế>`
+- **Verified:** `<PASS (<lệnh thật + kết quả>) / CHƯA TEST / FAIL (<lỗi cụ thể>)>`
+- **Exact Resume Point:** `<file>` [`<symbol/Lxx>`] — `<hành động đầu tiên + lệnh chạy/test đầu tiên>`
+- **Active Queue (3–8 bước; >10 tách `QUEUE.md`):**
+  - `[x]` `<bước vừa xong>`
+  - `[/]` `<bước đang/sắp làm>` → **DoD:** `<tiêu chí kiểm chứng>`
+  - `[ ]` `<bước kế tiếp>`
+- **In-Flight:** `Không có` *(hoặc file sửa dở uncommitted, giả thuyết debug hiện tại, test đang fail)*
+- **Recent Symbols / Interfaces:** `Không có` *(hàm/class/endpoint/config vừa tạo hoặc vừa đổi chữ ký trong ca)*
+- **Micro-Decisions (trong ca):** `Không có` *(2–6 quyết định nhỏ / sở thích vừa chốt để ca sau không hỏi lại)*
+- **Ngõ cụt (Cấm lặp):** `Không có`
+- **Blocker:** `Không có`
+- **Ca sau PHẢI đọc trước (L1.5):**
+  - `<file>` [`<symbol/rg/Lxx-Lyy>`] — `<đọc để làm gì>` *(1–5 mục, `<= 150 dòng/file`)*
 
-## 1. Mục tiêu, Tech Stack & Lệnh Chạy Nhanh
+## 1. Mục tiêu, Stack & Lệnh Nhanh
 - **Mục tiêu:** ...
 - **Stack:** ...
-- **Lệnh hay dùng:**
-  - Dev: `...`
-  - Build / Lint: `...`
-  - Test / Eval: `...`
+- **Lệnh:** Dev `...` | Build/Lint `...` | Test/Eval `...`
 
 ## 2. Bản đồ Nguồn chân lý (Append-Only — CHỈ CỘNG DỒN, CẤM XÓA)
-<!-- Khi khởi tạo dự án mới, chỉ giữ ĐÚNG 1 bảng theo track và XÓA các bảng không dùng: -->
+<!-- Khởi tạo dự án mới: giữ ĐÚNG 1 bảng theo track, XÓA các bảng còn lại: -->
 
 ### `track: ooad-sdlc` (Pha 0 → 8)
-| Pha | Trạng thái | Tệp nguồn chân lý trong repo (`docs/` / `prototype/`) |
+| Pha | TT | Tệp nguồn chân lý |
 | :--- | :--- | :--- |
 | **0–1. Nghiệp vụ** | ⬜ | `docs/DAC_TA_NGHIEP_VU.md` |
-| **2a. BFD** | ⬜ | `docs/diagrams/bfd/` |
-| **2b. Use Case** | ⬜ | `docs/diagrams/usecases/DAC_TA_USE_CASES.md`, `puml/` |
-| **3a. ERD/RDM/Class** | ⬜ | `docs/diagrams/erd/`, `rdm/`, `class/` |
-| **3b. Sequence** | ⬜ | `docs/diagrams/sequences/SEQUENCE_INDEX.md`, `PH*/` |
-| **3c. UI Spec** | ⬜ | `docs/diagrams/ui-spec/UI_SPEC.md`, `Wireflow.mmd` |
-| **3d. UI Prototype** | ⬜ | `prototype/` *(hoặc link Figma)* |
-| **4. Architecture** | ⬜ | `docs/ADRs.md`, `docs/API_CONTRACT.md` |
-| **5–8. Plan/Test/Rel** | ⬜ | `docs/plans/`, `tests/` *(Pha 6 dùng `dev-core`)* |
+| **2a–2b. BFD & UC** | ⬜ | `docs/diagrams/bfd/`, `docs/diagrams/usecases/DAC_TA_USE_CASES.md` |
+| **3a–3b. Data & Seq** | ⬜ | `docs/diagrams/{erd,rdm,class,sequences}/` |
+| **3c–3d. UI & Proto** | ⬜ | `docs/diagrams/ui-spec/UI_SPEC.md`, `prototype/` |
+| **4–8. Arch/Plan/Rel** | ⬜ | `docs/ADRs.md`, `docs/API_CONTRACT.md`, `docs/plans/`, `tests/` |
 
 ### `track: quick-ship`
-| Hạng mục | Trạng thái | Tệp nguồn chân lý trong repo |
+| Hạng mục | TT | Tệp nguồn chân lý |
 | :--- | :--- | :--- |
-| **Mini Spec & Blueprint** | ⬜ | `docs/MINI_SPEC.md` (`<= 80 dòng`, OOAD Lite + Non-Goals) |
-| **Code, UI Studio & Deploy** | ⬜ | `src/` (`core/`/`adapters/`/`ui/`), `README.md` *(Ngày 2+ dùng `dev-core`)* |
+| **Mini Spec** | ⬜ | `docs/MINI_SPEC.md` (`<= 80 dòng`) |
+| **Code & UI** | ⬜ | `src/` (`core/`/`adapters/`/`ui/`), `README.md` |
 
 ### `track: ai-eval-lab`
-| Hạng mục | Trạng thái | Tệp nguồn chân lý trong repo |
+| Hạng mục | TT | Tệp nguồn chân lý |
 | :--- | :--- | :--- |
-| **Pipeline & Guardrails** | ⬜ | `docs/PIPELINE_SPEC.md` (I/O Contract, DAG, Kill-Switch) |
-| **Prompts, Golden & Fixtures** | ⬜ | `prompts/`, `datasets/golden/`, `datasets/fixtures/` (Record-Replay) |
-| **Baseline & Eval** | ⬜ | `reports/eval_baseline.json` (Baseline: `...` \| Latest: `...`) |
+| **Pipeline Spec** | ⬜ | `docs/PIPELINE_SPEC.md` (I/O, DAG, Kill-Switch) |
+| **Prompts & Data** | ⬜ | `prompts/`, `datasets/{golden,fixtures}/` |
+| **Eval Baseline** | ⬜ | `reports/eval_baseline.json` |
 
 ### `track: general`
-| Hạng mục | Trạng thái | Tệp nguồn chân lý trong repo |
+| Hạng mục | TT | Tệp nguồn chân lý |
 | :--- | :--- | :--- |
-| **Tổng quan & Kiến trúc** | ⬜ | `README.md`, `docs/` |
+| **Tổng quan** | ⬜ | `README.md`, `docs/` |
 
-## 3. Bất biến / Quy tắc Nghiệp vụ & An toàn Lõi (1 dòng/mục)
-- `INV-01` / `Guardrail`: ...
+## 3. Bất biến & Quy tắc Lõi (1 dòng/mục)
+- `INV-01`: ...
 
-## 4. Quyết định Kiến trúc, Phương án ĐÃ LOẠI BỎ & Quay lui Thác nước
+## 4. Quyết định Kiến trúc & Phương án Loại bỏ
 - **Chọn:** ...
 - **Loại bỏ:** ... *(Lý do: ...)*
-- **Delta Ripple (nếu có):** ...
+- **Delta Ripple:** ...
 
-## 5. Bẫy Kỹ thuật & Gotchas Đang Hiệu lực (Tự tỉa nếu > 30 ngày / đã fix)
+## 5. Bẫy Kỹ thuật & Gotchas (Tỉa nếu > 30 ngày / đã fix)
 - ...
 
 ## 6. Liên kết nhanh
-- Nhật ký gần nhất: [[01-Projects/<TenDuAn>/WorkLog/YYYY-MM-DD|YYYY-MM-DD]] | Mục lục: [[INDEX]]
+- WorkLog: [[01-Projects/<TenDuAn>/WorkLog/YYYY-MM-DD|YYYY-MM-DD]] | Mục lục: [[INDEX]]

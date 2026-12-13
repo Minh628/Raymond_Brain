@@ -13,16 +13,21 @@ index: "[[INDEX]]"
 
 <!-- L1 Memory (Mục tiêu 80–150 dòng, trần cứng <= 200 dòng). Bản đồ Nguồn chân lý CHỈ CỘNG DỒN, CẤM XÓA. -->
 
-## 0. Biên bản Bàn giao Ca (Shift Handoff — Đọc đầu tiên)
-- **Đang ở:** Nhánh `main` (`HEAD: 93dc786`, working tree sạch — `graphify-out/` đã ẩn qua `~/.gitignore_global`).
-- **Ca trước đã làm & Kiểm chứng:** Nâng cấp hạ tầng tra cứu 3 tầng (`Raymond_Brain` + `Graphify` AST 0-token + `rg 16.0.0`); thiết lập Global Git Hooks (`~/.git-hooks/`) + `~/.gitignore_global` + `bootstrap-laptop.ps1`; khởi tạo `graphify update .` trên `DuAnXepLich` (268 nodes, 429 edges, 25 communities) | **Verified:** `PASS` (`rg --version`, Global Hook test có/không `graphify-out/`, đo đối chiếu `query`/`affected`/`rg`). Không sửa code ứng dụng `xeplichhocphan`.
-- **Ngõ cụt đã thử (Cấm lặp lại):** Không dùng script mặc định của `graphify hook install` làm global hook vì hardcode `_PINNED` Python và tự đẻ `graphify-out/` rác vào repo chưa opt-in.
-- **Việc đầu tiên ca sau làm + DoD:** Mở `mo_web.bat` test thực tế đăng nhập sai mật khẩu, bấm `Đăng xuất (<MSSV>)`, tạo lệnh `JS DKMH` và test Xuất CSV vào Excel → **Xong khi:** Người dùng xác nhận toàn bộ luồng thật trên cổng SGU chạy mượt.
+## 0. Shift Capsule (Đọc đầu tiên — <= 16 dòng)
+- **Đang ở:** Nhánh `main` | `HEAD: 93dc786` | Git sạch (`graphify-out/` đã ẩn qua `~/.gitignore_global`).
+- **Ca trước & Verified:** Nâng cấp hạ tầng tra cứu 3 tầng (`Raymond_Brain` + `Graphify` AST 0-token + `rg 16.0.0`), Global Git Hooks (`~/.git-hooks/`), `bootstrap-laptop.ps1`, chạy `graphify update .` (268 nodes, 429 edges, 25 communities) | **Verified:** `PASS (rg --version, Global Hook test có/không graphify-out/, đo đối chiếu query/affected/rg)`.
+- **Active Queue:**
+  - `[x]` Fix UTF-8 BOM Bridge, Đăng xuất header, Lazy token refresh & chẩn đoán 0 lịch (`93dc786`)
+  - `[/]` Test thực tế qua `mo_web.bat` (sai mật khẩu, `Đăng xuất (<MSSV>)`, `JS DKMH`, Xuất CSV vào Excel) → **DoD:** Người dùng xác nhận toàn bộ luồng thật trên cổng SGU chạy mượt
+  - `[ ]` Tinh chỉnh bug/UX phát sinh sau test thực tế (nếu có)
+- **In-Flight:** Không có (code sạch, chưa sửa thêm code ứng dụng sau `93dc786`).
+- **Micro-Decisions:** Không dùng script mặc định của `graphify hook install` cho global hook; giữ 100% Read-Only & 0 build tool.
+- **Ngõ cụt (Cấm lặp):** `graphify hook install` mặc định hardcode `_PINNED` Python và tự tạo `graphify-out/` rác ở repo chưa opt-in.
+- **Blocker:** Không có.
 - **Ca sau PHẢI đọc trước (L1.5):**
-  - `web/js/ui/AuthModalController.js` & `scripts/sgu_api_common.ps1` [rg: `setSignedInUser|Invoke-SguPostApi`] — nếu chỉnh luồng đăng nhập/đăng xuất hoặc làm mới token khi `401`.
-  - `web/js/ui/TimetableView.js` & `web/js/solver/ScheduleSolver.js` [rg: `renderDiagnosis|_filterCourses`] — nếu chỉnh thông báo chẩn đoán không có lịch hợp lệ.
+  - `web/js/ui/AuthModalController.js` & `scripts/sgu_api_common.ps1` [rg: `setSignedInUser|Invoke-SguPostApi`] — nếu chỉnh đăng nhập/đăng xuất hoặc làm mới token `401`.
+  - `web/js/ui/TimetableView.js` & `web/js/solver/ScheduleSolver.js` [rg: `renderDiagnosis|_filterCourses`] — nếu chỉnh chẩn đoán 0 lịch hợp lệ.
   - `scripts/bridge/LocalStore.ps1` & `scripts/bridge/ApiRouter.ps1` [rg: `Save-ExportCsvFiles|/api/sgu/dkmh-login-js`] — nếu chỉnh xuất CSV hoặc tạo lệnh JS DKMH.
-- **Đang chờ / Blocker:** Không có.
 
 ## 1. Mục tiêu, Tech Stack & Lệnh Chạy Nhanh
 - **Mục tiêu:** Công cụ Web tĩnh + PowerShell Bridge (100% Read-Only) xếp TKB, canh slot trống & tra cứu học phần SGU cho cá nhân và nhóm bạn thân.

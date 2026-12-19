@@ -10,6 +10,7 @@
 | :--- | :--- | :--- | :--- |
 | **xeplichhocphan** (Công cụ Xếp TKB SGU) | `~/Desktop/DuAnXepLich` | Fix UTF-8 BOM, Đăng xuất header, Lazy Token & Chẩn đoán 0 lịch (`93dc786`, đã push) | [xeplichhocphan STATE](01-Projects/xeplichhocphan/STATE.md) |
 | **agent-skill** (Global Rules & Skills v3.1) | `~/.agents/skills` | Đã test A/B Cụm 1 `v2.1` vs `v3.1` (`9.3` vs `8.7`, giảm `-46.06%` bytes đọc), chờ duyệt commit 3 repo | [agent-skill STATE](01-Projects/agent-skill/STATE.md) |
+| **geargo-webapp** (GearGo Outdoor Rental) | `~/Desktop/GearGo_Webapp` | Xong `TASK-01 [P0]` (Ảnh danh mục + sửa ảnh vỡ SP + `SEC-06/07`, `5f7b8b1`, đã push), sẵn sàng `TASK-02 [P0]` | [geargo-webapp STATE](01-Projects/geargo-webapp/STATE.md) |
 
 ## Kho Tri thức Dùng chung (`02-Knowledge/`)
 - Lưu kiến thức tái sử dụng theo chủ đề (`Backend/`, `Frontend/`, `AI/`, `DevOps/`, `Database/`, `System-Design/`...) qua `save note`.

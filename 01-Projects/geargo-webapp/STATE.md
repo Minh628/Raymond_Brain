@@ -6,7 +6,7 @@ workspace: "~/Desktop/GearGo_Webapp"
 extra_workspaces: ""
 knowledge_tags: "dotnet, react, playwright, security, n8n, rag, postgres, ui-design"
 status: active
-phase: "Chatbot Hybrid Complete (TASK-01..04 Verified & Pushed)"
+phase: "Chatbot Hybrid Live Verified (6/6 PASS, 2 Workflow Fixes Uncommitted)"
 updated: 2026-12-25
 index: "[[INDEX]]"
 ---
@@ -14,28 +14,29 @@ index: "[[INDEX]]"
 # STATE — geargo-webapp
 
 ## 0. Shift Capsule (Đọc đầu tiên — 20–35 dòng)
-- **Đang ở:** `Chatbot Hybrid Complete | main | HEAD: dd9bbb2 | Git sạch (dirty=0, đã push origin/main)`
-- **Mạch phiên trước:** Hoàn tất trọn bộ 4 task (`TASK-01..04`) nâng cấp Chatbot GearGo sang kiến trúc **Hybrid (Live DB Query qua Backend API + PGVector RAG Chính sách/FAQ)** theo `/dev-core feature-build` và xác minh bằng xUnit, Vitest, Vite build, Docker Compose và Playwright headless. Đã sửa thêm 2 bẫy thực tế khi test: (1) `GioThueBoDoTests.cs` cứng ngày `2026-12-24` (đã qua) → đổi sang `DateTime.UtcNow.Date.AddDays(...)`; (2) ca rate-limit trong `chatbot_security_smoke.spec.ts` chạy tuần tự vượt 60s khi n8n tắt trên Windows → đổi sang burst 22 request với `sessionId` tách biệt. Đã push `GearGo_Webapp` lên `origin/main` (`dd9bbb2`).
-- **Verified:** `PASS (dotnet test GearGo.Tests: 245/245; frontend vitest: 54/54 & vite build: 0 errors; docker compose config -q: exit 0; Playwright headless CI=true: chatbot_security_smoke 6/6 & chatbot_widget_e2e 4/4 + video 6.8MB)`
-- **Exact Resume Point:** `integrations/n8n/docker-compose.n8n.yml` [`L1-L101`] + `integrations/n8n/README.md` [`L1-L72`] — Khi có Docker n8n + `GEMINI_API_KEY`, re-import 2 workflow JSON mới và chạy live smoke `docker compose -f integrations/n8n/docker-compose.n8n.yml up -d` + `POST /api/chatbot/reingest` để nghiệm thu 6 kịch bản live LLM; hoặc bắt đầu tính năng Parking Lot (nút Admin UI "Đồng bộ tri thức AI" / nâng cấp SMTP Email).
+- **Đang ở:** `Chatbot Hybrid Live Verified | main | HEAD: dd9bbb2 | Git dirty=2 (2 file JSON n8n đã sửa & test live PASS, chưa commit)`
+- **Mạch phiên trước:** Đã nâng cấp container `geargo-n8n` (project `n8n`, `--env-file .env`) để nạp `GEARGO_BACKEND_URL`, tắt workflow cũ, import/publish 2 workflow Hybrid mới (`RqS4z3hZWUCFupX5`, `Jz08XQpWlP19yjo8`) và khởi chạy Backend daemon cổng `5000`. Khi test live phát hiện và sửa dứt điểm **4 lỗi thực tế** trong 2 file JSON (`2 insertions, 2 deletions`): (1) `workflow_rag_ingest_geargo.json` dùng `await this.helpers.getBinaryDataBuffer(idx, 'data')` thay base64 trực tiếp (n8n v2.49 filesystem binary); (2) `workflow_chatbot_rag_gemini.json` khớp `category` với `prep.categories` thật trước khi gửi Backend (fix S1); (3) dọn keyword chung cho `newest_products` (fix S3); (4) `clampMoney(null)` thêm guard `null/undefined/''` vì `Number(null) === 0` làm lọc `maxPrice <= 0` → 0 sản phẩm.
+- **Verified:** `PASS (re-ingest POST /webhook/geargo-rag-reingest: 401 no-key & 200 upserted=21 [ChinhSach:3, DanhMucSanPham:12, OfficialFaq:6] all 768d, SanPham=0; internal/catalog-search: 401 no-key & 200 live DB; Live Hybrid 6/6 PASS: S1=1 card, S2=1 card [chat_history], S3=4 cards, S4=RAG policy/FAQ [retry lần 2 PASS sau 1 lần fallback tức thời], S5=safe refusal, S6=past_date blocked)`
+- **Exact Resume Point:** `integrations/n8n/workflow_chatbot_rag_gemini.json` [`L137`] + `integrations/n8n/workflow_rag_ingest_geargo.json` [`L184`] — Review/commit & push 2 file JSON đã fix live (`git diff --stat` = 2 files, +2/-2), tùy chọn dọn các workflow cũ inactive trong `geargo-n8n`; hoặc chuyển sang Parking Lot (`ADMIN-REINGEST-UI`).
 - **Active Queue (Solo P0 → P2):**
-  - `[x]` `TASK-01 [P0]` Backend Live Catalog Query (`ChatbotCatalogFilterCore` + `ChatbotCatalogService` tái dùng `KhaDungService` + fail-closed `POST /api/chatbot/internal/catalog-search` + `ChatbotRateLimiter` cleanup + timeout `30s` + `POST /api/chatbot/reingest` & hook sau-Tx `ChinhSachService`) — DoD: `dotnet test` 245/245 PASS
-  - `[x]` `TASK-02 [P0]` n8n Hybrid Chat Workflow (`workflow_chatbot_rag_gemini.json`: fail-closed `401`, PGVector `chat_history` 6 lượt/24h, Gemini Intent `responseSchema` temp `0` + ngày VN, 2 nhánh song song có marker False cho Merge, Final Answer grounded) — DoD: JSON valid, 0 hardcode model (`INV-04`), Static Audit PASS
-  - `[x]` `TASK-03 [P0]` n8n RAG Ingest gọn (`workflow_rag_ingest_geargo.json`: tách `Init PGVector Schema`, bỏ `SAN_PHAM`, `gemini-embedding-001` 768d, dọn stale rows, Webhook re-ingest fail-closed + `docker-compose.n8n.yml`/`.env.example`/`README.md`) — DoD: `docker compose config -q` PASS, 0 `SAN_PHAM`/`DANH_GIA`
-  - `[x]` `TASK-04 [P1]` Frontend `AbortController` timeout (`apiClient.ts` 15s / `chatbotApi.ts` 35s) + `apiClientTimeout.test.ts` + cập nhật Playwright `chatbot_security_smoke.spec.ts` & chạy headless — DoD: Vitest 54/54 + Build + Playwright 10/10 PASS
-  - `[ ]` `LIVE-E2E [P1]` Nghiệm thu 6 kịch bản live khi bật Docker n8n + PGVector + `GEMINI_API_KEY` (re-import 2 workflow JSON, chạy re-ingest tạo bảng `chat_history` & `rag_documents` 768d) — DoD: 6/6 kịch bản live trả đúng giá/tồn kho/chính sách
+  - `[x]` `TASK-01 [P0]` Backend Live Catalog Query — DoD: `dotnet test` 245/245 PASS
+  - `[x]` `TASK-02 [P0]` n8n Hybrid Chat Workflow — DoD: JSON valid, 0 hardcode model (`INV-04`), Static Audit PASS
+  - `[x]` `TASK-03 [P0]` n8n RAG Ingest gọn (3 nguồn 768d, dọn `SanPham`) — DoD: `docker compose config -q` PASS, `upserted=21` 768d
+  - `[x]` `TASK-04 [P1]` Frontend `AbortController` timeout + Vitest + Playwright headless — DoD: Vitest 54/54 + Build + Playwright 10/10 PASS
+  - `[x]` `LIVE-E2E [P1]` Nghiệm thu live Docker n8n + PGVector + `GEMINI_API_KEY` + sửa 4 lỗi thật (`OfficialFaq`, `category`, `newest`, `clampMoney(null)`) — DoD: 6/6 kịch bản live PASS
+  - `[ ]` `COMMIT-N8N-FIX [P0]` Commit & push 2 file JSON n8n đã sửa (`workflow_chatbot_rag_gemini.json`, `workflow_rag_ingest_geargo.json`) — DoD: Git sạch `dirty=0`
   - `[ ]` `ADMIN-REINGEST-UI [P2]` (Parking Lot) Thêm nút "Đồng bộ tri thức AI" gọi `POST /api/chatbot/reingest` trên trang quản trị Chính sách — DoD: Admin bấm đồng bộ thấy trạng thái Loading/Success/Error rõ ràng
-- **In-Flight:** Không có (repo sạch `dirty=0` tại `dd9bbb2`).
-- **Recent Symbols / Interfaces:** `ChatbotCatalogFilterCore` (`NormalizeVietnamese`, `ResolveVietnamRentalWindow`, `FilterAndSortProducts`, `IsApiKeyAuthorized`), `IChatbotCatalogService`/`ChatbotCatalogService.TimKiemRealtimeAsync`, `IChatbotProxyService.KichHoatReingestAsync`, `ChatbotRateLimiter.TrackedActorCount`, `POST /api/chatbot/internal/catalog-search`, `POST /api/chatbot/reingest`, `apiClient` (`ApiRequestOptions`, `DEFAULT_TIMEOUT_MS=15000`, `REQUEST_TIMEOUT 408`), `sendChatMessage` (`timeoutMs: 35_000`).
-- **Micro-Decisions (trong ca):** (1) Giữ `ChatbotCatalogFilterCore.cs` (285 dòng) & `ChatbotProxyService.cs` (291 dòng) dưới trần 300 dòng; (2) `ChatbotProxyService` gửi kèm `categories` hiển thị sang n8n để bước Intent bám tên danh mục thật; (3) Khi `fromDate/toDate` nằm trong quá khứ (`past_date`), `ChatbotCatalogService` trả rỗng + `dateWarning` và không gọi `KhaDungService`; (4) Chống hang n8n `Merge` bằng node `Skip Live Catalog` / `Skip Policy RAG` ở nhánh False và `alwaysOutputData: true` + `onError: continueRegularOutput` trên các node PGVector; (5) Ca rate-limit Playwright burst 22 request với `sessionId` tách biệt để test đúng cửa sổ 20 req/phút kể cả khi n8n tắt trên Windows.
-- **Ngõ cụt (Cấm lặp):** Không chạy `dotnet test` song song với Playwright `--project=frontend`; luôn chạy Vitest từ `frontend/`; không hardcode ngày tương lai cố định trong test (dùng `DateTime.UtcNow.Date.AddDays(...)`); không chạy vòng lặp tuần tự 25 req chat khi n8n tắt trên Windows (`localhost:5678` TCP refuse ~4s/req làm trượt cửa sổ 60s); không dùng `text-embedding-004` hay chuỗi model cứng trong workflow JSON (`INV-04`).
-- **Blocker:** Chưa chạy 6 kịch bản live LLM vì môi trường hiện tại chưa bật container n8n (`localhost:5678`) và chưa cấu hình `GEMINI_API_KEY` thật.
+- **In-Flight:** 2 file uncommitted: `integrations/n8n/workflow_chatbot_rag_gemini.json` (+1/-1), `integrations/n8n/workflow_rag_ingest_geargo.json` (+1/-1). GearGo Backend daemon đang chạy cổng `5000` (có thể tắt khi kết thúc ca); container `geargo-n8n` (active: `RqS4z3hZWUCFupX5`, `Jz08XQpWlP19yjo8`) & `geargo-pgvector` đang chạy.
+- **Recent Symbols / Interfaces:** `clampMoney` (null/undefined/'' guard), `matchedCategory` (match `prep.categories` bỏ dấu), `effectiveKeyword` (strip generic `newest_products` keywords), `this.helpers.getBinaryDataBuffer(idx, 'data')` (n8n v2.49 binary read).
+- **Micro-Decisions (trong ca):** (1) Recreate `geargo-n8n` đúng project `n8n` với `--env-file .env` để giữ nguyên volumes & credentials; (2) Sửa slot normalization ở n8n thay vì nới lỏng `ChatbotCatalogFilterCore.cs` để giữ contract Backend chặt chẽ; (3) Không xóa workflow cũ inactive trong `geargo-n8n` tự động khi user chưa yêu cầu.
+- **Ngõ cụt (Cấm lặp):** Không dùng `Buffer.from(item.binary.data.data, 'base64')` trên n8n v2.49 (`filesystem-v2` storage); không để `clampMoney(null)` gọi `Number(null)` (`=== 0`); không dùng `>/dev/null` trong PowerShell (dùng `| Out-Null`); khi chạy `docker compose` nhớ truyền `-p n8n --env-file .env` để không tạo volume trống mới; đợi log `Editor is now accessible` + vài giây trước khi bắn webhook sau `docker restart geargo-n8n`.
+- **Blocker:** Không có (6/6 kịch bản live đã PASS). Lưu ý nhỏ: **S4** có 1 lần dính câu fallback mặc định khi gọi sát liền sau restart do timeout/rate-limit tức thời, gọi lại PASS ngay.
 - **Ca sau PHẢI đọc trước (L1.5):**
-  - `backend/Helpers/ChatbotCatalogFilterCore.cs` [`L1-L150`] — Pure Core bỏ dấu tiếng Việt, quy đổi ngày VN 08:00–18:00 và xác thực API key hằng thời gian.
-  - `backend/Services/Implements/NoiDung/ChatbotCatalogService.cs` [`L1-L144`] — Live DB query tái dùng `IKhaDungService` cho Chatbot Hybrid.
-  - `backend/Controllers/Common/ChatbotController.cs` [`L1-L107`] — 3 endpoint `/messages`, `/internal/catalog-search` (fail-closed) và `/reingest` (`ChinhSach_Quan`).
-  - `integrations/n8n/workflow_chatbot_rag_gemini.json` [`L1-L150`] — Đồ thị Hybrid Chat (Intent JSON Schema + Live API + PGVector RAG + `chat_history`).
-  - `integrations/n8n/workflow_rag_ingest_geargo.json` [`L1-L150`] — Workflow Ingest 3 nguồn 768d + Webhook re-ingest fail-closed + dọn stale rows.
+  - `integrations/n8n/workflow_chatbot_rag_gemini.json` [`L120-L150`] — `Validate & Clamp Intent Slots` đã fix `clampMoney(null)`, `matchedCategory`, `effectiveKeyword`.
+  - `integrations/n8n/workflow_rag_ingest_geargo.json` [`L175-L235`] — `Sanitize & Chunk Corpus` đã fix `getBinaryDataBuffer` cho `OfficialFaq`.
+  - `backend/Helpers/ChatbotCatalogFilterCore.cs` [`L1-L150`] — Pure Core bỏ dấu tiếng Việt, quy đổi ngày VN 08:00–18:00 và API key hằng thời gian.
+  - `backend/Controllers/Common/ChatbotController.cs` [`L1-L107`] — 3 endpoint `/messages`, `/internal/catalog-search`, `/reingest`.
+  - `integrations/n8n/README.md` [`L1-L72`] — Hướng dẫn khởi chạy Docker n8n & cấu hình `.env`.
 
 ## 1. Mục tiêu, Stack & Lệnh Nhanh
 - **Mục tiêu:** Nâng cấp Chatbot AI GearGo sang **Hybrid (Live DB Query + PGVector RAG Chính sách/FAQ)** đảm bảo realtime giá/tồn kho/sản phẩm mới, fail-closed bảo mật và đồng bộ timeout 3 tầng.

@@ -1,2 +1,4 @@
 ﻿.obsidian/workspace*.json
 .trash/
+.brain_cache.sqlite*
+

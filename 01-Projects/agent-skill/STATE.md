@@ -6,32 +6,32 @@ workspace: "~/.agents/skills"
 extra_workspaces: "~/.gemini/config/rules, ~/Desktop/Raymond_Brain"
 knowledge_tags: "skills, rules, memory, security, ooad"
 status: active
-phase: "v3.1 Cluster 1 A/B Verified — Ready for Commit Approval"
-updated: 2026-12-13
+phase: "CPU Scripts v1 Shipped (dev-core & ooad-sdlc)"
+updated: 2026-12-27
 index: "[[INDEX]]"
 ---
 
 # STATE — agent-skill
 
 ## 0. Shift Capsule (Đọc đầu tiên — 20–35 dòng)
-- **Đang ở:** `v3.1 Cluster 1 A/B Verified` | `~/.agents` `HEAD: 324347f` (dirty), `~/.gemini/config/rules` `HEAD: cc227ea` (dirty), `~/Desktop/Raymond_Brain` `HEAD: 57775f1` (dirty)
-- **Mạch phiên trước:** Đã dựng sandbox cô lập hoàn toàn cho `v2.1` (`HEAD`) vs `v3.1` (working tree), chạy `/grill-me` + `/deep-clarify` chốt Decision Lock, rồi chạy 2 subagent thực chiến song song trọn gói 7 pha `ooad-sdlc` (`myskill` + `deep-clarify` + `ooad-sdlc` + `5 Global Rules`) cho bài toán Coworking Space đa chi nhánh. Đã xuất báo cáo so sánh Cụm 1 vào Artifact và `Report/2026-12-13_v2.1-vs-v3.1-Cluster1-AB-Comparison.md`, sau đó dừng theo lệnh user (bỏ qua Cụm 2 và Cụm 3).
-- **Verified:** `PASS (Cluster 1 A/B Audit: cả v2.1 và v3.1 đều sinh 70 file & 0 lỗi BFD/UC/RDM/Đa OS; v3.1 giảm -46.06% bytes ngữ cảnh đọc thực tế: 116.200 bytes vs 215.431 bytes, nhanh hơn ~3 phút; điểm 6 trục: v3.1 9.3/10 vs v2.1 8.7/10)`
-- **Exact Resume Point:** Phiên tiếp theo chỉ cần user duyệt **commit (và push nếu muốn) 3 repo** (`~/.agents`, `~/.gemini/config/rules`, `~/Desktop/Raymond_Brain`) hoặc mở tiếp Cụm 2 & Cụm 3 nếu muốn test nốt `dev-core`/`quick-ship`/`ai-eval-lab`/`security-hunt`.
+- **Đang ở:** `CPU Scripts v1 Shipped (dev-core & ooad-sdlc)` | `~/.agents` `HEAD: 7d32551` (clean, pushed), `~/.gemini/config/rules` `HEAD: aecbd80` (clean, synced), `~/Desktop/Raymond_Brain` `HEAD: 2fac271` (chờ commit `end`)
+- **Mạch phiên trước:** Đã kiểm toán 10 skill trong `~/.agents/skills/` và phỏng vấn `/deep-clarify full` chốt chiến lược đẩy tác vụ tất định sang **Python 3 stdlib 0-dep (Read-Only + Template Renderer)**. Đã xây dựng trọn bộ `dev_ops.py` (`_dev_lib/`: `repo-scan`, `debt`, `git-guard` tự redact secret, `test-digest`, `self-test`) và `ooad_ops.py` (`_ooad_lib/`: `audit`, `parity-uc`, `parity-data`, `parity-seq` cân bằng nhánh `alt/else` + BCE, `render` stdout/`--out` chống ghi đè, `self-test`), nối vào 9 file `SKILL.md`/`references/` (dùng `<skill-dir>/scripts/...` kèm fallback thủ công theo `INV-02`), thêm `.gitignore` cho `~/.agents` và push lên `raymond_skills`.
+- **Verified:** `PASS (dev_ops.py self-test 4/4 PASS; ooad_ops.py self-test 5/5 PASS; chạy Read-Only thực tế trên GearGo_Webapp 894 file + dogfood git-guard trên ~/.agents 0 blocker; mọi module 60–194 dòng <= 300 dòng)`
+- **Exact Resume Point:** Nếu mở rộng tiếp sang đợt 2, mở `~/.agents/skills/ai-eval-lab/SKILL.md` [Mục 1–4] hoặc `~/.agents/skills/tech-harvard-cv/SKILL.md` để áp dụng cùng pattern CLI mỏng + `_lib/` 0-dep; kiểm tra nhanh hiện trạng bằng `python ~/.agents/skills/dev-core/scripts/dev_ops.py self-test`.
 - **Active Queue:**
-  - `[x]` So sánh thực nghiệm Cụm 1 (`v2.1` vs `v3.1`: `myskill` + `deep-clarify` + `ooad-sdlc` 7 pha + 5 Rules) & xuất báo cáo
-  - `[/]` User xem báo cáo Cụm 1 và chốt duyệt commit 3 repo (hoặc yêu cầu chạy tiếp Cụm 2/3) → **DoD:** Nhận xác nhận commit từ user
-  - `[ ]` Commit & (khi user yêu cầu) push 3 repo (`~/.agents`, `~/.gemini/config/rules`, `~/Desktop/Raymond_Brain`)
-- **In-Flight:** Toàn bộ v3.1 đang ở working tree (chưa commit/push); sandbox A/B còn nguyên tại artifact `scratch/ab_test/` nếu cần chạy tiếp Cụm 2/3.
-- **Recent Symbols / Interfaces:** `Report/2026-12-13_v2.1-vs-v3.1-Cluster1-AB-Comparison.md`, `scratch/ab_test/{setup_sandboxes.py,audit_cluster1.py}`.
-- **Micro-Decisions:** Dùng cùng model `inherit` + User Simulator cố định đa lượt cho công bằng; tách `ooad-sdlc/references/templates/` chứng minh giữ nguyên 100% chất lượng 70 file mà tiết kiệm `~26.1K` tokens đọc.
-- **Ngõ cụt (Cấm lặp):** Không hardlink `GEMINI.md` vào `rules/`; PowerShell non-TTY chạy `rg` luôn truyền `.`; không dùng bộ đếm thô `activate == deactivate` cho PlantUML `alt/else` đóng `DB` theo từng nhánh.
-- **Blocker:** Chờ user duyệt commit 3 repo (hoặc lệnh chạy tiếp Cụm 2/3).
+  - `[x]` Xây dựng bộ CPU scripts 0-dep cho `dev-core` (`dev_ops.py` + `_dev_lib/`) và `ooad-sdlc` (`ooad_ops.py` + `_ooad_lib/`)
+  - `[x]` Gắn lệnh gọi script + fallback vào `SKILL.md`/`references/`, chạy `self-test` & kiểm thử Read-Only thực tế, commit + push `raymond_skills`
+  - `[ ]` (Tùy chọn Đợt 2) Xây CPU scripts cho `ai-eval-lab`, `tech-harvard-cv` (JSON → HTML A4) hoặc `quick-ship` → **DoD:** Có `self-test` PASS & 0 regression
+- **In-Flight:** Không có (toàn bộ `raymond_skills` đã commit `7d32551` & push; `raymond_rules` sạch tại `aecbd80`).
+- **Recent Symbols / Interfaces:** `dev_ops.py` (`scan_repo`, `scan_debt`, `run_git_guard`, `digest_tests`), `ooad_ops.py` (`run_audit`, `check_uc_parity`, `check_data_parity`, `check_seq_parity`, `render_template`).
+- **Micro-Decisions:** Chọn Python 3 stdlib 0-dep (khớp `brain_ops.py`/`code_outline.py`); trần 300 dòng/file là trần mềm (tách theo trách nhiệm vào `_dev_lib/` & `_ooad_lib/`); output mặc định compact text ít token + cờ `--json`; `render` mặc định in `stdout`, `--out` cấm ghi đè file đã tồn tại; `repo-scan` loại trừ file auto-generated (`Migrations/`, `*.Designer.cs`, `*.min.*`).
+- **Ngõ cụt (Cấm lặp):** Python 3.15 `argparse` kiểm `help=` ngay lúc `add_parser` nên dấu `%` trong chuỗi help bắt buộc thoát thành `%%`; regex `FLOAT` tiền tệ tránh dùng `\b` sát `_` (như `total_payable`) mà dùng `[A-Za-z0-9_]*`.
+- **Blocker:** Không có.
 - **Ca sau PHẢI đọc trước (L1.5):**
-  - `~/Desktop/Raymond_Brain/01-Projects/agent-skill/Report/2026-12-13_v2.1-vs-v3.1-Cluster1-AB-Comparison.md` — kết quả A/B Cụm 1
-  - `~/.agents/skills/raymond-brain/SKILL.md` [Mục 1–4] — giao thức v3.1
-  - `~/.agents/skills/raymond-brain/scripts/brain_ops.py` [`cmd_shift_check`, `validate_state_text`] — verifier đa OS
-  - `~/.gemini/GEMINI.md` [Mục 5–6] — Hiến pháp toàn cục & phân vai 4 rules
+  - `~/.agents/skills/dev-core/scripts/dev_ops.py` [`build_parser`, `main`] — CLI router `dev-core`
+  - `~/.agents/skills/ooad-sdlc/scripts/ooad_ops.py` [`build_parser`, `main`] — CLI router `ooad-sdlc`
+  - `~/.agents/skills/dev-core/SKILL.md` [Mục 1–4] — quy chuẩn nối script `dev-core`
+  - `~/.agents/skills/ooad-sdlc/SKILL.md` [Mục 1–2] — quy chuẩn nối script `ooad-sdlc`
 
 ## 1. Mục tiêu, Stack & Lệnh Nhanh
 - **Mục tiêu:** Hệ sinh thái Global Rules + Agent Skills đa AI/IDE giàu ngữ cảnh thực chiến (không nén thiếu thông tin), độc lập 100%, nối phiên mượt mà (`Raymond_Brain` v3.1), code sạch & UI có bản sắc.
@@ -52,6 +52,7 @@ index: "[[INDEX]]"
 | **OOAD References & Templates v3.1** | ✅ | `~/.agents/skills/ooad-sdlc/references/*.md`, `~/.agents/skills/ooad-sdlc/references/templates/*.md` |
 | **Raymond_Brain v3.1 & Vault** | ✅ | `~/.agents/skills/raymond-brain/scripts/brain_ops.py`, `~/Desktop/Raymond_Brain/_Templates/*.md`, `INDEX.md` |
 | **Báo cáo A/B Cụm 1 (v2.1 vs v3.1)** | ✅ | `~/Desktop/Raymond_Brain/01-Projects/agent-skill/Report/2026-12-13_v2.1-vs-v3.1-Cluster1-AB-Comparison.md` |
+| **CPU Scripts `dev-core` & `ooad-sdlc`** | ✅ | `~/.agents/skills/dev-core/scripts/{dev_ops.py,_dev_lib/*.py}`, `~/.agents/skills/ooad-sdlc/scripts/{ooad_ops.py,_ooad_lib/*.py}` |
 
 ## 3. Bất biến & Quy tắc Lõi (1 dòng/mục)
 - `INV-01`: Giữ 5 file Rules tách riêng bằng tiếng Việt, 0% trùng lặp (0 hardlink `rules/GEMINI.md`); dòng `ĐÃ XONG RULE GLOBAL [...] ĐẠI CA MINH` chỉ ở 4 file `~/.gemini/config/rules/`, riêng `raymond-brain.md` chỉ in khi chạy lệnh Vault.
@@ -69,4 +70,4 @@ index: "[[INDEX]]"
 - Plugin `figma` + `chrome-devtools-plugin` chiếm ~4.5K tokens đầu phiên khi bật; phiên không dùng có thể tắt tạm trong UI Plugins.
 
 ## 6. Liên kết nhanh
-- WorkLog: [[01-Projects/agent-skill/WorkLog/2026-12-13|2026-12-13]] | Mục lục: [[INDEX]]
+- WorkLog: [[01-Projects/agent-skill/WorkLog/2026-12-27|2026-12-27]] | [[01-Projects/agent-skill/WorkLog/2026-12-13|2026-12-13]] | Mục lục: [[INDEX]]

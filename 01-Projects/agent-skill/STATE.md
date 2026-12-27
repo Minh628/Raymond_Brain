@@ -6,7 +6,7 @@ workspace: "~/.agents/skills"
 extra_workspaces: "~/.gemini/config/rules, ~/Desktop/Raymond_Brain"
 knowledge_tags: "skills, rules, memory, security, ooad"
 status: active
-phase: "CPU Scripts v1 Shipped (dev-core & ooad-sdlc)"
+phase: "Self-Improving Loop v3 (TS generic/hook outline, FTS5 v3 anti-wrong-hit & slash-FP=0, Context-Rot burst guard, pushed 4 repos)"
 updated: 2026-12-27
 index: "[[INDEX]]"
 ---
@@ -14,24 +14,25 @@ index: "[[INDEX]]"
 # STATE — agent-skill
 
 ## 0. Shift Capsule (Đọc đầu tiên — 20–35 dòng)
-- **Đang ở:** `CPU Scripts v1 Shipped (dev-core & ooad-sdlc)` | `~/.agents` `HEAD: 7d32551` (clean, pushed), `~/.gemini/config/rules` `HEAD: aecbd80` (clean, synced), `~/Desktop/Raymond_Brain` `HEAD: 2fac271` (chờ commit `end`)
-- **Mạch phiên trước:** Đã kiểm toán 10 skill trong `~/.agents/skills/` và phỏng vấn `/deep-clarify full` chốt chiến lược đẩy tác vụ tất định sang **Python 3 stdlib 0-dep (Read-Only + Template Renderer)**. Đã xây dựng trọn bộ `dev_ops.py` (`_dev_lib/`: `repo-scan`, `debt`, `git-guard` tự redact secret, `test-digest`, `self-test`) và `ooad_ops.py` (`_ooad_lib/`: `audit`, `parity-uc`, `parity-data`, `parity-seq` cân bằng nhánh `alt/else` + BCE, `render` stdout/`--out` chống ghi đè, `self-test`), nối vào 9 file `SKILL.md`/`references/` (dùng `<skill-dir>/scripts/...` kèm fallback thủ công theo `INV-02`), thêm `.gitignore` cho `~/.agents` và push lên `raymond_skills`.
-- **Verified:** `PASS (dev_ops.py self-test 4/4 PASS; ooad_ops.py self-test 5/5 PASS; chạy Read-Only thực tế trên GearGo_Webapp 894 file + dogfood git-guard trên ~/.agents 0 blocker; mọi module 60–194 dòng <= 300 dòng)`
-- **Exact Resume Point:** Nếu mở rộng tiếp sang đợt 2, mở `~/.agents/skills/ai-eval-lab/SKILL.md` [Mục 1–4] hoặc `~/.agents/skills/tech-harvard-cv/SKILL.md` để áp dụng cùng pattern CLI mỏng + `_lib/` 0-dep; kiểm tra nhanh hiện trạng bằng `python ~/.agents/skills/dev-core/scripts/dev_ops.py self-test`.
+- **Đang ở:** `Self-Improving Loop v3` | `~/.agents` `HEAD: d1e4741` (pushed, sạch), `~/.gemini/config/rules` `HEAD: 802e84b` (pushed, sạch), `GearGo_Webapp` `.graphifyignore` `HEAD: f5c0a0c` (pushed), `~/Desktop/Raymond_Brain` `HEAD: 4544e5c` (chuẩn bị commit & push `end`)
+- **Mạch phiên trước:** Chạy 1 vòng Weekly Self-Improving Loop v3 đo thật Trước/Sau + `/deep-clarify` (tra GitHub 27/12/2026: `RTK`, `mcp-server-bm25-code-search`, Aider AST repo-map) diệt triệt để các lỗi im lặng & báo sai trên 3 trụ cột 0-dep Python stdlib: (1) `dev-core` (`code_outline.py`, `git_guard.py`): bắt TS generic `function request<T>` (`apiClient.ts` 11→13 symbols), fix inline return brace `Promise<{...}>` (`requestBlob` `L200-L203`→`L200-L249`), chặn `type ...;` ngó dòng kế (`ProductDetailLoadStatus` `L9-L18`→`L9`), diệt báo oan `[method] useEffect` ở `code_outline` & `repo-map`, bắt thêm `useCallback` (`sendMessage`/`resetSession`) & `export const apiClient = {`, và fix `git_guard.py` không chặn file đang xóa (`D`) khi dọn rác `.pyc`; (2) `raymond-brain` (`brain_memory.py` FTS5 v3, `brain_ops.py`) & `brain_hooks.py`: loại slash command (`/deep-clarify`, `/quick-ship`, `/dev-core` → FP 3/3→0/3), loại tên dự án (`geargo`) khỏi `_is_tech_token` boost + tách chunk riêng cho dòng `Ngõ cụt` WorkLog + trích matched-line snippet (diệt Wrong-Hit `MSB3027` & `375px` — từ sai ngữ cảnh sang 100% trúng dòng `Ngõ cụt`), siết prefix match (`len >= 6` hoặc tech token — chặn `"tràn"`→`"transaction"`), làm sạch `dream-prep` (lọc đầu bullet `Ngõ cụt/Gotcha`, bỏ `STATE.md`/`INDEX.md`), và thêm chốt `turns >= 4` cho `STEP_THRESHOLDS (120/220)` ở Context-Rot Guard; (3) `graphify-first.md`: bổ sung hướng xử lý `Ambiguous`/property noise (`+2/-2` dòng, giữ nguyên `[XÁC NHẬN RULE]` và `backend/Models/`), gỡ track `.pyc` cũ khỏi `~/.agents` và push sạch cả 4 repo theo yêu cầu user.
+- **Verified:** `PASS (code_outline.py --self-test PASS 197ms; dev_ops.py self-test 6/6 PASS 1787ms; brain_ops.py self-test 19/19 PASS 1714ms; brain_hooks.py --self-test 10/10 PASS 620ms; Auto-Recall bench 16/16: Core TP=6/6 TN=4/4 FP=0/4 + Stress TP=2/2 TN=4/4 FP=0/4, 0 Wrong-Hit; Context-Rot heavy burst turn 2-3 = 0 false trigger; git-guard 0 blocker trên 4/4 repo)`
+- **Exact Resume Point:** Toàn bộ 4 repo đã sạch & push lên `origin/main` (`~/.agents@d1e4741`, `rules@802e84b`, `GearGo_Webapp@f5c0a0c`, `Raymond_Brain`). Mục kế tiếp tùy chọn là nợ kỹ thuật tách `brain_memory.py` (609L) & `brain_ops.py` (714L) xuống `<= 300L` hoặc chạy chu kỳ Self-Improving Loop tuần sau.
 - **Active Queue:**
-  - `[x]` Xây dựng bộ CPU scripts 0-dep cho `dev-core` (`dev_ops.py` + `_dev_lib/`) và `ooad-sdlc` (`ooad_ops.py` + `_ooad_lib/`)
-  - `[x]` Gắn lệnh gọi script + fallback vào `SKILL.md`/`references/`, chạy `self-test` & kiểm thử Read-Only thực tế, commit + push `raymond_skills`
-  - `[ ]` (Tùy chọn Đợt 2) Xây CPU scripts cho `ai-eval-lab`, `tech-harvard-cv` (JSON → HTML A4) hoặc `quick-ship` → **DoD:** Có `self-test` PASS & 0 regression
-- **In-Flight:** Không có (toàn bộ `raymond_skills` đã commit `7d32551` & push; `raymond_rules` sạch tại `aecbd80`).
-- **Recent Symbols / Interfaces:** `dev_ops.py` (`scan_repo`, `scan_debt`, `run_git_guard`, `digest_tests`), `ooad_ops.py` (`run_audit`, `check_uc_parity`, `check_data_parity`, `check_seq_parity`, `render_template`).
-- **Micro-Decisions:** Chọn Python 3 stdlib 0-dep (khớp `brain_ops.py`/`code_outline.py`); trần 300 dòng/file là trần mềm (tách theo trách nhiệm vào `_dev_lib/` & `_ooad_lib/`); output mặc định compact text ít token + cờ `--json`; `render` mặc định in `stdout`, `--out` cấm ghi đè file đã tồn tại; `repo-scan` loại trừ file auto-generated (`Migrations/`, `*.Designer.cs`, `*.min.*`).
-- **Ngõ cụt (Cấm lặp):** Python 3.15 `argparse` kiểm `help=` ngay lúc `add_parser` nên dấu `%` trong chuỗi help bắt buộc thoát thành `%%`; regex `FLOAT` tiền tệ tránh dùng `\b` sát `_` (như `total_payable`) mà dùng `[A-Za-z0-9_]*`.
+  - `[x]` Vòng Self-Improving Loop v2 & v3 đo thật Trước/Sau trên 3 trụ cột (`dev-core`, `raymond-brain` + `brain_hooks.py`, `graphify`)
+  - `[x]` Gỡ `.pyc` khỏi Git index, chạy `git-guard --all` (0 blocker), commit & push sạch 4 repo (`GearGo_Webapp`, `~/.agents`, `~/.gemini/config/rules`, `~/Desktop/Raymond_Brain`)
+  - `[ ]` (Tùy chọn nợ kỹ thuật) Tách nhỏ `brain_memory.py` (609L) & `brain_ops.py` (714L) xuống `<= 300L` khi có đợt refactor tiếp theo → **DoD:** `diff-check` 0 `file_too_long` và 19/19 `self-test` PASS
+- **In-Flight:** Không có (cả 4 repo sạch & đã đẩy `origin/main`; `~/.gemini/config/hooks/brain_hooks.py` ngoài Git đã đồng bộ và 10/10 PASS).
+- **Recent Symbols / Interfaces:** `code_outline.py` (`_find_paren_block_end`, `_find_brace_block_end` inline-return-brace safe, `TS_JS_PATTERNS` `hook`/`obj`/generic `fn`), `git_guard.py` (bỏ qua dòng `D` khi `--all`), `brain_memory.py` (`FTS_SCHEMA_VER="3"`, `SLASH_CMD_RE`, `DREAM_META_FILES`, `DREAM_DEADEND_LINE_RE`, `_project_stop_tokens`, `_extract_best_snippet`), `brain_hooks.py` (`MIN_TURNS_FOR_STEP_GUARD=4`).
+- **Micro-Decisions:** Giữ nguyên `backend/Models/` trong `GearGo_Webapp/.graphifyignore` và xử lý `Ambiguous` bằng luật ở `graphify-first.md`; gắn chốt `turns >= 4` cho `STEP_THRESHOLDS`; đẩy nợ tách file `brain_memory.py`/`brain_ops.py` sang đợt riêng; luôn giữ nguyên tắc "script làm kính lúp high-precision, thà TN im lặng còn hơn FP/Wrong-Hit".
+- **Ngõ cụt (Cấm lặp):** `_split_markdown_chunks` cắt `sec[:900]` trên `WorkLog` làm mất hẳn dòng `Ngõ cụt` nằm cuối phiên → luôn tách riêng dòng `Ngõ cụt` WorkLog thành chunk độc lập; prefix match `len>=4` khiến `"tràn"` (`tran`) khớp nhầm `"transaction"` → chỉ cho prefix với từ `>= 6` ký tự hoặc tech token; tên dự án CamelCase (`GearGo`) không được tính là `tech_hits` kẻo chặn fallback mã lỗi thật (`MSB3027`); `_build_signature_candidate` không dừng tại `=>` khiến `useEffect(() => {` ăn sang dòng dưới và bị bắt thành `[method]`.
 - **Blocker:** Không có.
 - **Ca sau PHẢI đọc trước (L1.5):**
-  - `~/.agents/skills/dev-core/scripts/dev_ops.py` [`build_parser`, `main`] — CLI router `dev-core`
-  - `~/.agents/skills/ooad-sdlc/scripts/ooad_ops.py` [`build_parser`, `main`] — CLI router `ooad-sdlc`
-  - `~/.agents/skills/dev-core/SKILL.md` [Mục 1–4] — quy chuẩn nối script `dev-core`
-  - `~/.agents/skills/ooad-sdlc/SKILL.md` [Mục 1–2] — quy chuẩn nối script `ooad-sdlc`
+  - `~/.agents/skills/dev-core/scripts/code_outline.py` [`_find_brace_block_end`, `_build_signature_candidate`, `outline_brace_lang`] — parser TS/C# v3
+  - `~/.agents/skills/dev-core/scripts/_dev_lib/git_guard.py` [`run_git_guard`] — pre-flight guard (bỏ qua file xóa `D`)
+  - `~/.agents/skills/raymond-brain/scripts/brain_memory.py` [`_split_markdown_chunks`, `sanitize_fts_query`, `_extract_best_snippet`, `recall_memory`, `build_dream_prep`] — FTS5 v3 anti-wrong-hit
+  - `~/.gemini/config/hooks/brain_hooks.py` [`handle_pre_invocation`, `MIN_TURNS_FOR_STEP_GUARD`] — Context-Rot burst guard & Auto-Recall
+  - `~/.gemini/config/rules/graphify-first.md` [`L1-L18`] — định tuyến 3 tầng + fallback `Ambiguous`
 
 ## 1. Mục tiêu, Stack & Lệnh Nhanh
 - **Mục tiêu:** Hệ sinh thái Global Rules + Agent Skills đa AI/IDE giàu ngữ cảnh thực chiến (không nén thiếu thông tin), độc lập 100%, nối phiên mượt mà (`Raymond_Brain` v3.1), code sạch & UI có bản sắc.
@@ -53,6 +54,7 @@ index: "[[INDEX]]"
 | **Raymond_Brain v3.1 & Vault** | ✅ | `~/.agents/skills/raymond-brain/scripts/brain_ops.py`, `~/Desktop/Raymond_Brain/_Templates/*.md`, `INDEX.md` |
 | **Báo cáo A/B Cụm 1 (v2.1 vs v3.1)** | ✅ | `~/Desktop/Raymond_Brain/01-Projects/agent-skill/Report/2026-12-13_v2.1-vs-v3.1-Cluster1-AB-Comparison.md` |
 | **CPU Scripts `dev-core` & `ooad-sdlc`** | ✅ | `~/.agents/skills/dev-core/scripts/{dev_ops.py,_dev_lib/*.py}`, `~/.agents/skills/ooad-sdlc/scripts/{ooad_ops.py,_ooad_lib/*.py}` |
+| **Intelligence Loop v1 (`diff-check`, `repo-map`, `brain_hooks`)** | ✅ | `~/.agents/skills/dev-core/scripts/_dev_lib/{diff_check,repo_map}.py`, `~/.agents/skills/raymond-brain/scripts/brain_memory.py`, `~/.gemini/config/hooks/brain_hooks.py` |
 
 ## 3. Bất biến & Quy tắc Lõi (1 dòng/mục)
 - `INV-01`: Giữ 5 file Rules tách riêng bằng tiếng Việt, 0% trùng lặp (0 hardlink `rules/GEMINI.md`); dòng `ĐÃ XONG RULE GLOBAL [...] ĐẠI CA MINH` chỉ ở 4 file `~/.gemini/config/rules/`, riêng `raymond-brain.md` chỉ in khi chạy lệnh Vault.

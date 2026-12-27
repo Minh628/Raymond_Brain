@@ -9,7 +9,7 @@
 | Dự án | Workspace cục bộ | Trạng thái | Tệp trạng thái (L1) |
 | :--- | :--- | :--- | :--- |
 | **xeplichhocphan** (Công cụ Xếp TKB SGU) | `~/Desktop/DuAnXepLich` | Fix UTF-8 BOM, Đăng xuất header, Lazy Token & Chẩn đoán 0 lịch (`93dc786`, đã push) | [xeplichhocphan STATE](01-Projects/xeplichhocphan/STATE.md) |
-| **agent-skill** (Global Rules & Skills v3.1) | `~/.agents/skills` | Ship bộ CPU scripts Python 0-dep cho `dev-core` & `ooad-sdlc` (`self-test` PASS, `7d32551`, đã push) | [agent-skill STATE](01-Projects/agent-skill/STATE.md) |
+| **agent-skill** (Global Rules & Skills v3.3) | `~/.agents/skills` | Self-Improving Loop v3 (TS generic/hook outline, FTS5 v3 0 Wrong-Hit & 0 slash-FP, burst-guard, pushed 4 repos: `d1e4741`/`802e84b`/`f5c0a0c`) | [agent-skill STATE](01-Projects/agent-skill/STATE.md) |
 | **geargo-webapp** (GearGo Outdoor Rental) | `~/Desktop/GearGo_Webapp` | Nghiệm thu live Docker n8n Hybrid **6/6 PASS** + 3/3 RAG 768d (`21` chunks), đã fix 4 lỗi thật (`dd9bbb2`, `dirty=2` chưa commit) | [geargo-webapp STATE](01-Projects/geargo-webapp/STATE.md) |
 | **trading-indicator** (Pine Script v6 MTF EMA) | `~/Desktop/Hàng Ngon/trading/indicator` | Xóa `HTF_MTF.txt`; nâng cấp `HTF.txt` (EMA Touch + Anti-Chop, chạy live TradingView 0 lỗi, chưa commit) | [trading-indicator STATE](01-Projects/trading-indicator/STATE.md) |
 
